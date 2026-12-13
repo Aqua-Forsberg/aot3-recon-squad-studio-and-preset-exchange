@@ -26,3 +26,8 @@ Both editors run directly from their Python source through the Windows command l
 
 - Release ZIP SHA-256 `2fcff0f23f766f4b6cce9ac2c4495b54a224d328baf13df8b8f246006d1f2242`
 - Distributed ScoutLooks.dll SHA-256 `e0d822a70b41ff41d6d7309361ccb5bff04b2ee122c86fe06346a421fc67f7a1`
+
+## Independent releases:
+Included are the same mods as separate zip files:
+AOT3-Preset-Exchange-0.1.3-beta.zip
+Recon-Squad-Studio-0.3.5-beta.zip
