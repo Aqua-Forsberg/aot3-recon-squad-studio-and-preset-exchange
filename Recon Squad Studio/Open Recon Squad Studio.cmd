@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-title Recon Squad Studio 1.0
+title Recon Squad Studio 1.3.1
 pushd "%~dp0" || exit /b 1
 if not exist "studio\launch.py" goto incomplete
 set "run=..\aot3mods\runtime\python"
@@ -10,7 +10,7 @@ for %%I in ("%run%") do set "run=%%~fI"
 set "TCLLIBPATH="
 if exist "%run%\tcl\tcl8.6\init.tcl" set "TCL_LIBRARY=%run%\tcl\tcl8.6"
 if exist "%run%\tcl\tk8.6\tk.tcl" set "TK_LIBRARY=%run%\tcl\tk8.6"
-"%run%\python.exe" -I -S -B "studio\launch.py"
+"%run%\python.exe" -I -B "studio\launch.py"
 if errorlevel 1 goto failed
 popd
 exit /b 0

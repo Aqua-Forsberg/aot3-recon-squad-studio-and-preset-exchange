@@ -1,6 +1,6 @@
 /* Recon Squad Looks | AOT3 loader plug-in | Steam build 6B06AA53.
-   This project never writes a game archive, executable on disk, or save.
-   Its input is a set of independently captured appearances. */
+   Match the current roster to saved appearances, names and portrait IDs
+   when AOT3 constructs a recruit model or displays a squad label. */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <bcrypt.h>
@@ -77,7 +77,7 @@ typedef struct {
 } Native;
 static Native api;
 typedef struct { W model,resource; B variant; } Asset;
-/* This file is loaded once per launch. No save data is written or replaced. */
+/* Each record contains a 16-byte recruit key and a creator snapshot. */
 enum { MAX_SCOUTS=99, ROW_BYTES=16+LOOK, LIMIT=16+MAX_SCOUTS*ROW_BYTES };
 typedef struct {
     B *id,*look;
@@ -513,8 +513,10 @@ static void materials(B *gfx,B *ctx) {
     push(old);
     once(5,"scout's separate material pass ran");
 }
-#ifndef ANZU_TEST
-#define SCOUT_LOOKS 1
+#ifndef SCOUT_LOOKS_TEST
+#include "scout_names.h"
+#include "scout_hud.h"
+#include "scout_speakers.h"
 #include "steam_build.h"
 #endif
 

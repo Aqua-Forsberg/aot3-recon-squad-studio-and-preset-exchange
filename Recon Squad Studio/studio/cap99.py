@@ -1,6 +1,6 @@
-"""Build the standalone Recon Squad 99 override in memory from local game data.
+"""Build the Recon Squad 99 archive in memory from the game's balance table.
 
-The caller owns installation and removal. This module never writes game files.
+Studio verifies the archive digest before writing the override.
 """
 import hashlib
 import re

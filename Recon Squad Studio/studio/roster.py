@@ -66,7 +66,7 @@ def _names(game_directory):
     return first, last
 
 
-def _resolve(top, names):
+def _resolve(top, names, *, include_parts=False):
     rows = top.get("7EC3A72C")
     if not isinstance(rows, list) or len(rows) != 100:
         raise ValueError("Expected a 100-slot squad roster")
@@ -105,10 +105,14 @@ def _resolve(top, names):
         recruits.append(dict(serial=serial, first=first, last=last, member=member,
                              gender=gender, name=name, slot=slot, visual=visual,
                              voice=voice, label=f"{name} (#{serial})"))
+        if include_parts:
+            # Either name can contain a space, including on the bonus recruit.
+            recruits[-1]['name_parts'] = (given.strip(), family.strip())
     return recruits
 
 
 def list_recruits(save_directory: Path, game_directory: Path) -> list[dict]:
     """Return the primary roster in slot order. Invalid data aborts the whole read."""
     game_directory = Path(game_directory)
-    return _resolve(_read_chunk(Path(save_directory), game_directory), _names(game_directory))
+    return _resolve(_read_chunk(Path(save_directory), game_directory), _names(game_directory),
+                    include_parts=True)

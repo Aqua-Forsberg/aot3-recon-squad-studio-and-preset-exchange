@@ -1,24 +1,31 @@
-Recon Squad Studio 1.0   /   ScoutLooks plug-in 0.3.5   /   Windows x64
+SCOUTLOOKS 1.3.1
+Windows x64  /  Zig 0.13.0
 
-The editor runs directly from the Python files in the studio directory.
-Keep scouts.c, scout_faces.h, steam_build.h and lookup.S together in the
-source directory. The experimental face material code is in scout_faces.h.
-The original game, Mod Loader and Zig are separate.
-
-To rebuild from source, open a terminal in the source directory with
-Zig 0.13.0 on PATH and run this one command
+Build from the Recon Squad Studio\source directory with zig on PATH.
 
 zig cc -target x86_64-windows-gnu -O2 -Wall -Wextra -Werror -fno-strict-aliasing -s -shared scouts.c lookup.S -o ScoutLooks.dll -lbcrypt -lkernel32
 
-The packaged release checks the DLL digest in studio\studio.py. A custom
-build may have a different digest. When maintaining your own fork, test
-your build separately and update the release digest for that build.
-Different versions should never run side by side.
+Studio reads the packaged DLL from Recon Squad Studio\studio. During
+Apply mod, studio.py checks its SHA-256 against PLUGIN_HASH, verifies the
+installed version and backs up a recognized older plug-in before updating
+plugins\ScoutLooks.dll. For a custom build, test the DLL separately and
+set PLUGIN_HASH to the digest of that build. Build timestamps can change
+the digest.
 
-The optional recruitment archive is generated at install time by
-studio\cap99.py. It reads the local game balance table, changes the
-recruitment count, and verifies the result before installation.
+Source layout
 
-The reader obtains the required game tables from the local AOT3.exe.
-It uses Windows CNG. The editor needs no pip packages, account or server.
-This archive includes no prebuilt game archive, save data or assignments.
+  scouts.c           Loads the copied appearance records and selects the
+                     matching recruit as each character model is built.
+  lookup.S           Preserves the game's register state during model
+                     and body lookups on Windows x64.
+  scout_faces.h      Keeps generated face materials separate in a scene.
+  scout_names.h      Validates names.bin and formats roster labels.
+  scout_speakers.h   Resolves first names for the deployment map,
+                     conversations, mission callouts and message history.
+  scout_hud.h        Maps a roster entry to its selected portrait.
+  steam_build.h      Checks the Steam executable and the game calls used
+                     by each feature before enabling the plug-in.
+
+The editor reads the local game archives and creates the portrait files
+and optional recruitment archive. The plug-in reads the configuration
+on game launch and writes diagnostics to ScoutLooks.log.

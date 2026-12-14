@@ -1,103 +1,133 @@
-RECON SQUAD STUDIO   /   1.0   /   AOT3 for Windows x64
+RECON SQUAD STUDIO 1.3.1
+A.O.T. 3  /  Steam  /  Windows x64
 
-Give your recruits individual 3D appearances. Studio stores a separate
-copy for each scout. You can reuse the ten preset slots to design up to
-99 independent looks. Reassign a slot to update an existing copy.
+Recon Squad Studio assigns custom names, appearances and portraits to
+recruited scouts. Each scout keeps a copy of the selected preset. Reusing
+the same slot for another character leaves earlier assignments intact.
 
-SETUP   /   FULL STEAM GAME
+INSTALLATION AND UPDATES
 
-1. Save a look in a numbered character preset slot or import one with
-   Preset Exchange. Save your progress, close the game and let Steam sync.
-   Keep a separate backup of your save before using mods.
-2. Install the full AOT3 Mod Loader download separately. Version 1.0.7
-   was tested. Extract its contents directly beside AOT3.exe. If another
-   mod already uses dinput8.dll, back it up and follow the loader's
-   instructions for using both mods before replacing it.
-   https://aot3-ai-companions-docs.pages.dev/install/
-3. Extract both folders from this ZIP directly beside AOT3.exe. Check
-   these paths to catch an extra folder introduced during extraction.
+1. Close AOT3 and Studio. Install the full AOT3 Mod Loader package beside
+   AOT3.exe. Its runtime supplies Python, Tk, NumPy and Pillow. Check the
+   folder layout before starting Studio.
 
    AOT3\AOT3.exe
    AOT3\dinput8.dll
    AOT3\plugins\aot3_hook.dll
-   AOT3\plugins\aot3_launcher.dll
    AOT3\aot3mods\runtime\python\python.exe
    AOT3\Recon Squad Studio\Open Recon Squad Studio.cmd
-   AOT3\AOT3 Preset Exchange\Open Preset Exchange.cmd
 
-The editors use the loader's runtime. No separate Python setup is needed.
-Leave the DLL inside the studio folder. Studio installs it when you apply
-your first custom appearance. The demo can only export looks. See the
-separate guide inside AOT3 Preset Exchange for demo-only setup.
+   If another mod uses dinput8.dll, consult the loader's installation
+   guide before replacing it.
+   https://aot3-ai-companions-docs.pages.dev/install/
 
-ASSIGN A LOOK
+2. Extract the Recon Squad Studio folder beside AOT3.exe. For upgrades,
+   replace that folder and keep the existing plugins and aot3mods folders.
+   Leave the packaged ScoutLooks.dll in the studio subfolder.
 
-1. Double-click Open Recon Squad Studio.cmd. Check the game and save
-   folders. Use Browse and Load roster to switch saves. Manual saves
-   and autosaves can differ. A typical manual save lives here.
+3. Run Open Recon Squad Studio.cmd. Check Game and Save, then choose Load
+   roster. Manual saves and autosaves can contain different recruits and
+   presets. A typical manual save is in the following folder.
 
    %LOCALAPPDATA%\KoeiTecmo\AOT3\<Steam ID>\SAVEDATA1
 
-2. Search by scout name or ID. Select one recruit, or hold Ctrl or Shift
-   to select several. Pick a numbered preset and click Assign copy.
-   Only filled slots appear. After a new import, reload the roster.
-3. Optional. Check Install Recon Squad 99 to raise the total recruitment
-   cap from 50 to 99. Mission party size stays the same. You still recruit
-   each scout in the game. Use only one recruitment cap mod.
-4. Click Apply mod, review the listed files and confirm. Launch the game
-   and check your scout's 3D model in camp or a fresh mission.
+4. Choose Apply mod with AOT3 closed. Review the file list and confirm.
+   This step also updates the installed plug-in after an upgrade, even
+   with no pending edits. Existing names and looks carry over.
 
-Studio reads your roster and presets without changing the save. It keeps
-one set of assignments per game installation. Matching recruits can carry
-the same look across saves. Keep separate copies of scouts.bin if you
-switch rosters. Review unmatched entries before removing any.
+5. Start AOT3. The load entry in ScoutLooks.log identifies the installed
+   plug-in version. Version 1.3.1 adds support for names in Talk, mission
+   callouts, message history and the deployment map.
 
-Faces, body and outfit use the preset. The game controls names, portraits,
-voices, stats, dialogue and gameplay gender. Some scenes can use the
-original model. Face textures may still show player details in some cases.
-The AOT2 bonus recruit is optional. No private voice changes are included.
+NAMES
 
-FILES AND RECOVERY
+Select a recruit and click Rename or press F2. Enter a first name and an
+optional surname, up to 20 characters each. Select Stage name, then Apply
+mod. Original name restores the stock label. Search accepts either name
+or a recruit ID prefixed with #.
 
-Studio installs only the applicable files below. The optional archive is
-generated from your own game files. Original game archives stay unchanged.
+The roster displays full names. Overhead labels, the Combat Team panel
+on the deployment map, mission callouts and conversations use first names.
+Dialogue text and voices remain unchanged. The game may display the
+original name for a scripted line, an unknown translation format or a
+queued message that matches more than one recruit.
 
-   plugins\ScoutLooks.dll
-   aot3mods\ScoutLooks\scouts.bin
-   asset\archive\z_ReconSquad99.arc   (optional)
+APPEARANCES
 
-Undo reverses a staged edit. To remove an applied appearance, select
-the scout, click Original look, then Apply mod. To recover a previous
-assignment list, use Restore copy, choose scouts.bin.bak and click Apply
-mod. Studio verifies backups of files it replaces in
+Save a design in a numbered character preset or import an .aot3look file
+with Preset Exchange. Select one or more recruits and a filled slot, then
+choose Assign copy and Apply mod. Assign copy again to refresh a design
+after changing its source preset. Original look removes the appearance
+override. Undo reverses staged edits.
 
-   aot3mods\ScoutLooks\backups
+Studio reads the selected save and writes assignments to mod files.
+Assigned appearances affect the 3D model in camp and on missions. The
+game still controls recruit stats, gameplay gender, abilities and voices.
 
-The first install has no previous file to back up. To disable all custom
-looks, close the game and move plugins\ScoutLooks.dll outside the game.
-Keep scouts.bin if you want to reuse the copies. The cap is independent.
-Before exceeding 50 recruits, keep a separate full save backup. Returning
-to the normal cap with more than 50 recruits is untested. Keep the cap
-installed for that save. At or below 50, you can disable the cap by moving
-z_ReconSquad99.arc outside asset\archive while the game is closed.
+PORTRAITS
 
-UPDATING AND TROUBLESHOOTING
+1. Select a recruit with an assigned look. Preview portrait shows the
+   256 px portrait and an 80 px minimap preview with BC3 compression.
 
-When updating from 0.3.x, close the game and editors. Keep scouts.bin
-and your backups. Replace the two tool folders, check your assignments
-and click Apply mod if Studio offers a plug-in update. Remove any older
-single-recruit appearance plug-in before applying. Avoid other mods that
-replace the same model-loading functions.
+2. Show other side moves the camera to the opposite cheek. Both angles
+   use the same scale and keep the portrait facing the same direction.
+   This can reveal a scar, earring or braid hidden on the far side.
+   Stage portrait saves the angle for that scout. The 3D model stays
+   unchanged.
 
-Release 1.0 uses the tested ScoutLooks 0.3.5 plug-in. Seeing 0.3.5 in
-ScoutLooks.log is expected. If a render issue occurs, keep that log from
-beside AOT3.exe before relaunching. Include the scout ID and scene when
-reporting the issue. The log starts over each launch.
+3. Under In-game portraits, select Automatic portraits and choose Apply
+   mod. Studio renders portraits using character models and textures
+   from the local game installation. A large roster can take a few
+   minutes. Restart the game to see the results.
 
-The 99-assignment limit was tested in a simulation. Full-roster play
-and every outfit or scene have not been verified. Start with one or two
-scouts. Game updates may require a new version. Check compatibility
-before playing an updated game with the optional cap or a large roster.
+4. To disable the override, choose Original portraits and Apply mod.
+
+The portrait renderer uses the saved facial sliders, hair, eye colors,
+makeup, marks, facial hair and supported accessories. Studio uses a
+neutral expression and its own lighting and uniform pose. Some DLC
+accessories are unsupported. Preview and Apply mod report known missing
+options. Scripted scenes can use separate portrait art.
+
+Studio first assigns the eleven spare portrait slots. Larger rosters may
+reuse existing textures, which can affect other saves or recruits added
+later. Apply the mod again after roster changes. Studio lists any scouts
+it could not assign safely. Keep the Scout Portraits file mod and the
+ScoutLooks plug-in enabled together. Other file mods that replace the
+same resource index or texture pack can conflict.
+
+OPTIONAL RECRUITMENT CAP
+
+Install Recon Squad 99 raises the roster limit from 50 to 99. Party size
+stays the same. Back up the save before recruiting past 50. Use a single
+cap mod and keep it installed for saves with more than 50 recruits.
+A full roster of 99 has been tested offline only.
+
+CONFIGURATION AND RECOVERY
+
+Studio keeps one configuration per game installation. Identical recruits
+can match across saves. Check unmatched entries before clearing them.
+Studio backs up replaced files under aot3mods\ScoutLooks\backups. Use
+Restore backup for looks, names or camera settings, then choose Apply mod
+to rebuild the corresponding portraits.
+
+  plugins\ScoutLooks.dll                         game plug-in
+  aot3mods\ScoutLooks\scouts.bin                 appearance copies
+  aot3mods\ScoutLooks\names.bin                  custom names
+  aot3mods\ScoutLooks\portraits.bin              portrait assignments
+  aot3mods\ScoutLooks\mirrors.bin                camera settings
+  aot3mods\files\Scout Portraits                 generated portrait files
+  asset\archive\z_ReconSquad99.arc               optional recruitment cap
+
+Before a game update, disable automatic portraits. For manual recovery,
+close AOT3 and move the Scout Portraits folder out of aot3mods\files and
+portraits.bin out of aot3mods\ScoutLooks. To disable ScoutLooks as well,
+move plugins\ScoutLooks.dll outside the game folder. Keep the remaining
+configuration files for future use. The original game archives stay in
+place. Portrait files are specific to the installed game build.
+
+Studio checks the game build and installed plug-in before applying changes.
+For a missing name or portrait, copy ScoutLooks.log before the next game
+launch. The log starts over each time AOT3 runs.
 
 Supported Steam AOT3.exe SHA-256
 7025ed923ee5561d4102f3bcb33739039347076d05e8f7625da41d4d374fee13

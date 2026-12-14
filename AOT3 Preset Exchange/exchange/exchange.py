@@ -1,4 +1,4 @@
-"""Exchange one AOT3 creator record, never a full save or account identifier."""
+"""Export a character design or import it into a numbered preset slot."""
 from pathlib import Path
 import copy
 import hashlib

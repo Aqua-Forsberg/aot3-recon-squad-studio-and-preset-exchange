@@ -1,7 +1,6 @@
-"""Read a saved AOT3 look into a self-contained, pointer-free renderer record.
+"""Convert a numbered preset into a self-contained appearance record.
 
-Keep decode_aot3_save.py beside this module. Slot 0 is the active player
-and is never exported.
+The active player occupies slot 0. Scout assignments use slots 1 through 10.
 """
 import math
 import struct

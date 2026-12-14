@@ -1,0 +1,2221 @@
+{
+  "R_G1FPOSE[CC_FACE_0000]": [
+    3424602209,
+    "0xe6ea107a.fdata",
+    16,
+    48188,
+    400316
+  ],
+  "R_G1M[CC_ACC_0001]": [
+    16994090,
+    "0x4e565e42.fdata",
+    176,
+    32607,
+    59884
+  ],
+  "R_G1M[CC_ACC_0002]": [
+    3903137161,
+    "0x4e565e42.fdata",
+    33232,
+    44033,
+    75612
+  ],
+  "R_G1M[CC_ACC_0003]": [
+    3494312936,
+    "0x4e565e42.fdata",
+    77616,
+    72857,
+    153800
+  ],
+  "R_G1M[CC_ACC_0004]": [
+    3085488711,
+    "0x4e565e42.fdata",
+    153968,
+    25053,
+    59884
+  ],
+  "R_G1M[CC_ACC_0005]": [
+    2676664486,
+    "0x4e565e42.fdata",
+    182640,
+    55991,
+    125676
+  ],
+  "R_G1M[CC_ACC_0006]": [
+    2267840261,
+    "0x4e565e42.fdata",
+    239008,
+    30743,
+    73064
+  ],
+  "R_G1M[CC_ACC_0007]": [
+    1859016036,
+    "0x4e565e42.fdata",
+    273408,
+    28307,
+    58432
+  ],
+  "R_G1M[CC_ACC_0008]": [
+    1450191811,
+    "0x4e565e42.fdata",
+    305280,
+    101474,
+    176220
+  ],
+  "R_G1M[CC_ACC_0009]": [
+    1041367586,
+    "0x4e565e42.fdata",
+    407008,
+    99805,
+    225460
+  ],
+  "R_G1M[CC_ACC_0010]": [
+    3876313740,
+    "0x4e565e42.fdata",
+    507184,
+    33342,
+    79264
+  ],
+  "R_G1M[CC_ACC_0011]": [
+    3467489515,
+    "0x4e565e42.fdata",
+    540912,
+    32994,
+    78296
+  ],
+  "R_G1M[CC_ACC_0012]": [
+    3058665290,
+    "0x4e565e42.fdata",
+    577568,
+    62938,
+    162524
+  ],
+  "R_G1M[CC_BEARD_00_0001]": [
+    20465402,
+    "0x904f8c31.fdata",
+    16,
+    44973,
+    78372
+  ],
+  "R_G1M[CC_BEARD_00_0002]": [
+    2238223355,
+    "0x904f8c31.fdata",
+    48624,
+    53724,
+    89552
+  ],
+  "R_G1M[CC_BEARD_00_0003]": [
+    161014012,
+    "0x904f8c31.fdata",
+    102688,
+    107598,
+    169004
+  ],
+  "R_G1M[CC_BEARD_01_0001]": [
+    3906608473,
+    "0x904f8c31.fdata",
+    210512,
+    263034,
+    430032
+  ],
+  "R_G1M[CC_BEARD_01_0002]": [
+    1829399130,
+    "0x904f8c31.fdata",
+    477136,
+    447114,
+    734768
+  ],
+  "R_G1M[CC_BEARD_01_0003]": [
+    4047157083,
+    "0x904f8c31.fdata",
+    1381200,
+    553932,
+    888116
+  ],
+  "R_G1M[CC_BEARD_02_0001]": [
+    3497784248,
+    "0x904f8c31.fdata",
+    2533824,
+    1075892,
+    2685088
+  ],
+  "R_G1M[CC_BEARD_02_0002]": [
+    1420574905,
+    "0x904f8c31.fdata",
+    4203088,
+    698667,
+    1225928
+  ],
+  "R_G1M[CC_BEARD_02_0003]": [
+    3638332858,
+    "0x904f8c31.fdata",
+    5604352,
+    108873,
+    196960
+  ],
+  "R_G1M[CC_BEARD_02_0004]": [
+    1561123515,
+    "0x904f8c31.fdata",
+    5713360,
+    227319,
+    349736
+  ],
+  "R_G1M[CC_EYEBROW]": [
+    3670858450,
+    "0x2041986a.fdata",
+    16,
+    147359,
+    296936
+  ],
+  "R_G1M[CC_FACE_0000]": [
+    2775893355,
+    "0x4ae43aa4.fdata",
+    16,
+    742977,
+    1646128
+  ],
+  "R_G1M[CC_FACE_0001]": [
+    2987244268,
+    "0x4ae43aa4.fdata",
+    1221104,
+    747958,
+    1655704
+  ],
+  "R_G1M[CC_FACE_0002]": [
+    3198595181,
+    "0x4ae43aa4.fdata",
+    2450064,
+    756928,
+    1664584
+  ],
+  "R_G1M[CC_FACE_0003]": [
+    3409946094,
+    "0x4ae43aa4.fdata",
+    3689168,
+    708159,
+    1555044
+  ],
+  "R_G1M[CC_FACE_0004]": [
+    3621297007,
+    "0x4ae43aa4.fdata",
+    4852880,
+    757714,
+    1678040
+  ],
+  "R_G1M[CC_FACE_0005]": [
+    3832647920,
+    "0x4ae43aa4.fdata",
+    6092208,
+    752214,
+    1653784
+  ],
+  "R_G1M[CC_FACE_0006]": [
+    4043998833,
+    "0x4ae43aa4.fdata",
+    7325872,
+    751425,
+    1660764
+  ],
+  "R_G1M[CC_HAIR_0001]": [
+    513837511,
+    "0xced5147f.fdata",
+    4400,
+    828607,
+    1447964
+  ],
+  "R_G1M[CC_HAIR_0002]": [
+    725188424,
+    "0xced5147f.fdata",
+    1634768,
+    1025244,
+    1821868
+  ],
+  "R_G1M[CC_HAIR_0003]": [
+    936539337,
+    "0xced5147f.fdata",
+    3572720,
+    973904,
+    1915184
+  ],
+  "R_G1M[CC_HAIR_0004]": [
+    1147890250,
+    "0xced5147f.fdata",
+    5472816,
+    1673717,
+    3491572
+  ],
+  "R_G1M[CC_HAIR_0005]": [
+    1359241163,
+    "0xced5147f.fdata",
+    8789120,
+    1445480,
+    3088452
+  ],
+  "R_G1M[CC_HAIR_0006]": [
+    1570592076,
+    "0xced5147f.fdata",
+    11503264,
+    1795071,
+    3217252
+  ],
+  "R_G1M[CC_HAIR_0007]": [
+    1781942989,
+    "0xced5147f.fdata",
+    15464960,
+    1309029,
+    2262676
+  ],
+  "R_G1M[CC_HAIR_0008]": [
+    1993293902,
+    "0xced5147f.fdata",
+    17956928,
+    882540,
+    1563468
+  ],
+  "R_G1M[CC_HAIR_0009]": [
+    2204644815,
+    "0xced5147f.fdata",
+    19643120,
+    1207805,
+    2227228
+  ],
+  "R_G1M[CC_HAIR_0010]": [
+    4188629669,
+    "0xced5147f.fdata",
+    21958800,
+    1790772,
+    3839896
+  ],
+  "R_G1M[CC_HAIR_0011]": [
+    105013286,
+    "0xced5147f.fdata",
+    25248432,
+    1416153,
+    2324192
+  ],
+  "R_G1M[CC_HAIR_0012]": [
+    316364199,
+    "0xced5147f.fdata",
+    27882896,
+    1657355,
+    2869892
+  ],
+  "R_G1M[CC_HAIR_0013]": [
+    527715112,
+    "0xced5147f.fdata",
+    31124192,
+    1200110,
+    2105468
+  ],
+  "R_G1M[CC_HAIR_0014]": [
+    739066025,
+    "0xced5147f.fdata",
+    33432416,
+    1592894,
+    2874700
+  ],
+  "R_G1M[CC_HAIR_0015]": [
+    950416938,
+    "0xced5147f.fdata",
+    36488544,
+    1339583,
+    2237880
+  ],
+  "R_G1M[CC_HAIR_0016]": [
+    1161767851,
+    "0xced5147f.fdata",
+    39078544,
+    1179778,
+    2106348
+  ],
+  "R_G1M[CC_HAIR_0017]": [
+    1373118764,
+    "0xced5147f.fdata",
+    41355904,
+    914532,
+    1618312
+  ],
+  "R_G1M[CC_HAIR_0018]": [
+    1584469677,
+    "0xced5147f.fdata",
+    43122016,
+    2263720,
+    4149204
+  ],
+  "R_G1M[CC_HAIR_0019]": [
+    1795820590,
+    "0xced5147f.fdata",
+    47478960,
+    1345765,
+    2459084
+  ],
+  "R_G1M[CC_HAIR_0020]": [
+    3779805444,
+    "0xced5147f.fdata",
+    50111840,
+    909292,
+    1462136
+  ],
+  "R_G1M[CC_HAIR_0021]": [
+    3991156357,
+    "0xced5147f.fdata",
+    51939200,
+    779982,
+    1486240
+  ],
+  "R_G1M[CC_HAIR_0022]": [
+    4202507270,
+    "0xced5147f.fdata",
+    53376864,
+    1434441,
+    2349732
+  ],
+  "R_G1M[CC_HAIR_0023]": [
+    118890887,
+    "0xced5147f.fdata",
+    56172704,
+    1732803,
+    2900408
+  ],
+  "R_G1M[CC_HAIR_0024]": [
+    330241800,
+    "0xced5147f.fdata",
+    59481696,
+    1646894,
+    2592752
+  ],
+  "R_G1M[CC_HAIR_0025]": [
+    541592713,
+    "0xced5147f.fdata",
+    62624352,
+    1437761,
+    2747908
+  ],
+  "R_G1M[CC_HAIR_0026]": [
+    752943626,
+    "0xced5147f.fdata",
+    65332016,
+    1082861,
+    1863924
+  ],
+  "R_G1M[CC_HAIR_0027]": [
+    964294539,
+    "0xced5147f.fdata",
+    67416096,
+    1028876,
+    1611608
+  ],
+  "R_G1M[CC_HAIR_0028]": [
+    1175645452,
+    "0xced5147f.fdata",
+    69381936,
+    587859,
+    1043332
+  ],
+  "R_G1M[CC_HAIR_0029]": [
+    1386996365,
+    "0xced5147f.fdata",
+    70543440,
+    1793862,
+    3201212
+  ],
+  "R_G1M[CC_HAIR_0030]": [
+    3370981219,
+    "0xced5147f.fdata",
+    73953984,
+    1478387,
+    2823848
+  ],
+  "R_G1M[CC_HAIR_0031]": [
+    3582332132,
+    "0xced5147f.fdata",
+    76492400,
+    1201365,
+    2114060
+  ],
+  "R_G1M[CC_HAIR_0032]": [
+    3793683045,
+    "0xced5147f.fdata",
+    78851152,
+    1350094,
+    2236736
+  ],
+  "R_G1M[CC_HAIR_0033]": [
+    4005033958,
+    "0xced5147f.fdata",
+    81451376,
+    1375211,
+    2468896
+  ],
+  "R_G1M[CC_HAIR_0034]": [
+    4216384871,
+    "0xced5147f.fdata",
+    84078320,
+    1394079,
+    2693340
+  ],
+  "R_G1M[CC_HAIR_0035]": [
+    132768488,
+    "0xced5147f.fdata",
+    86715072,
+    996597,
+    1661272
+  ],
+  "R_G1M[CC_HAIR_0036]": [
+    344119401,
+    "0xced5147f.fdata",
+    88642320,
+    1261791,
+    2228520
+  ],
+  "R_G1M[CC_HAIR_0037]": [
+    555470314,
+    "0xced5147f.fdata",
+    91062896,
+    1178315,
+    1994260
+  ],
+  "R_G1M[CC_HAIR_0038]": [
+    766821227,
+    "0xced5147f.fdata",
+    93326176,
+    944724,
+    1601084
+  ],
+  "R_G1M[CC_HAIR_0039]": [
+    978172140,
+    "0xced5147f.fdata",
+    95226640,
+    1164431,
+    2083104
+  ],
+  "R_G1M[CC_HAIR_0040]": [
+    2962156994,
+    "0xced5147f.fdata",
+    97453072,
+    1603944,
+    2840592
+  ],
+  "R_G1M[CC_HAIR_0041]": [
+    3173507907,
+    "0xced5147f.fdata",
+    100533744,
+    1307917,
+    2176180
+  ],
+  "R_G1M[CC_HAIR_0042]": [
+    3384858820,
+    "0xced5147f.fdata",
+    103151904,
+    1184067,
+    2195132
+  ],
+  "R_G1M[CC_HAIR_0043]": [
+    3596209733,
+    "0xced5147f.fdata",
+    105453056,
+    771691,
+    1441360
+  ],
+  "R_G1M[CC_HAIR_0044]": [
+    3807560646,
+    "0xced5147f.fdata",
+    106919072,
+    943887,
+    1760740
+  ],
+  "R_G1M[CC_HAIR_0045]": [
+    4018911559,
+    "0xced5147f.fdata",
+    108798224,
+    884317,
+    1515532
+  ],
+  "R_G1M[CC_HAIR_0046]": [
+    4230262472,
+    "0xced5147f.fdata",
+    110491344,
+    1492737,
+    3128396
+  ],
+  "R_G1M[CC_HAIR_0047]": [
+    146646089,
+    "0xced5147f.fdata",
+    113358400,
+    1587223,
+    2651432
+  ],
+  "R_G1M[CC_HAIR_0048]": [
+    357997002,
+    "0xced5147f.fdata",
+    116378112,
+    2746513,
+    5024400
+  ],
+  "R_G1M[CC_HAIR_0049]": [
+    569347915,
+    "0xced5147f.fdata",
+    121642672,
+    2432650,
+    4866632
+  ],
+  "R_G1M[CC_HAIR_0050]": [
+    2553332769,
+    "0xced5147f.fdata",
+    126213792,
+    1703613,
+    2831872
+  ],
+  "R_G1M[CC_HAIR_0051]": [
+    2764683682,
+    "0xced5147f.fdata",
+    129472000,
+    2096985,
+    3510912
+  ],
+  "R_G1M[CC_HAIR_0052]": [
+    2976034595,
+    "0xced5147f.fdata",
+    133427344,
+    2542342,
+    4713048
+  ],
+  "R_G1M[CC_HAIR_0053]": [
+    3187385508,
+    "0xced5147f.fdata",
+    138295712,
+    2576901,
+    4723488
+  ],
+  "R_G1M[CC_HAIR_0054]": [
+    3398736421,
+    "0xced5147f.fdata",
+    143252080,
+    2007102,
+    3780772
+  ],
+  "R_G1M[DLC_HAIR_0001]": [
+    681926222,
+    "MountPoint_2/0x0343f586.fdata",
+    9024,
+    708050,
+    1390740
+  ],
+  "R_G1T[CharacterCreate_00_Compact_pb2warray2]": [
+    2119045520,
+    "0x8baaa1ce.fdata",
+    79312,
+    71771,
+    1441864
+  ],
+  "R_G1T[CharacterCreate_01_Compact_pb2warray2]": [
+    3080659537,
+    "0x8baaa1ce.fdata",
+    334864,
+    828875,
+    15204424
+  ],
+  "R_G1T[CharacterCreate_02_Compact_pb2warray2]": [
+    4042273554,
+    "0x8baaa1ce.fdata",
+    1712000,
+    2068476,
+    48234568
+  ],
+  "R_G1T[MPR_Rumble_Character_CCACC0001_acc_kidsalb]": [
+    2208188,
+    "0x4e565e42.fdata",
+    640896,
+    43988,
+    43900
+  ],
+  "R_G1T[MPR_Rumble_Character_CCACC0002_acc_kidsalb]": [
+    3374491901,
+    "0x4e565e42.fdata",
+    892608,
+    43988,
+    43900
+  ],
+  "R_G1T[MPR_Rumble_Character_CCACC0003_acc01_kidsalb]": [
+    2438562303,
+    "0x4e565e42.fdata",
+    1353264,
+    43988,
+    43900
+  ],
+  "R_G1T[MPR_Rumble_Character_CCACC0003_acc_kidsalb]": [
+    2451808318,
+    "0x4e565e42.fdata",
+    1093920,
+    43988,
+    43900
+  ],
+  "R_G1T[MPR_Rumble_Character_CCACC0004_acc01_kidsalb]": [
+    1515878720,
+    "0x4e565e42.fdata",
+    1887744,
+    43988,
+    43900
+  ],
+  "R_G1T[MPR_Rumble_Character_CCACC0004_acc_kidsalb]": [
+    1529124735,
+    "0x4e565e42.fdata",
+    1718240,
+    43988,
+    43900
+  ],
+  "R_G1T[MPR_Rumble_Character_CCACC0005_acc_kidsalb]": [
+    606441152,
+    "0x4e565e42.fdata",
+    2072320,
+    43988,
+    43900
+  ],
+  "R_G1T[MPR_Rumble_Character_CCACC0006_goggle_kidsalb]": [
+    873971145,
+    "0x4e565e42.fdata",
+    2407344,
+    43988,
+    43900
+  ],
+  "R_G1T[MPR_Rumble_Character_CCACC0007_acc_kidsalb]": [
+    3056041282,
+    "0x4e565e42.fdata",
+    2539856,
+    43988,
+    43900
+  ],
+  "R_G1T[MPR_Rumble_Character_CCACC0008_acc_kidsalb]": [
+    2133357699,
+    "0x4e565e42.fdata",
+    2716000,
+    43988,
+    43900
+  ],
+  "R_G1T[MPR_Rumble_Character_CCACC0008_acc_kidsnmh]": [
+    1154869,
+    "0x4e565e42.fdata",
+    2891824,
+    43988,
+    43900
+  ],
+  "R_G1T[MPR_Rumble_Character_CCACC0009_acc01_kidsalb]": [
+    1197428101,
+    "0x4e565e42.fdata",
+    3532544,
+    43988,
+    43900
+  ],
+  "R_G1T[MPR_Rumble_Character_CCACC0009_acc01_kidsnmh]": [
+    849908663,
+    "0x4e565e42.fdata",
+    3576544,
+    43988,
+    43900
+  ],
+  "R_G1T[MPR_Rumble_Character_CCACC0009_acc02_kidsnmh]": [
+    3444135480,
+    "0x4e565e42.fdata",
+    3682656,
+    43988,
+    43900
+  ],
+  "R_G1T[MPR_Rumble_Character_CCACC0009_acc_kidsalb]": [
+    1210674116,
+    "0x4e565e42.fdata",
+    2979968,
+    43988,
+    43900
+  ],
+  "R_G1T[MPR_Rumble_Character_CCACC0009_acc_kidsnmh]": [
+    3373438582,
+    "0x4e565e42.fdata",
+    3382128,
+    43988,
+    43900
+  ],
+  "R_G1T[MPR_Rumble_Character_CCACC0011_glass_01_BLEND_kidsalb]": [
+    3765679150,
+    "0x4e565e42.fdata",
+    3821088,
+    148,
+    60
+  ],
+  "R_G1T[MPR_Rumble_Character_CCACC0011_glass_BLEND_kidsalb]": [
+    2421439368,
+    "0x4e565e42.fdata",
+    3821936,
+    148,
+    60
+  ],
+  "R_G1T[MPR_Rumble_Character_CCACC0012_acc01_kidsalb]": [
+    699082589,
+    "0x4e565e42.fdata",
+    4128160,
+    43988,
+    43900
+  ],
+  "R_G1T[MPR_Rumble_Character_CCACC0012_acc_kidsalb]": [
+    712328604,
+    "0x4e565e42.fdata",
+    3822688,
+    43988,
+    43900
+  ],
+  "R_G1T[MPR_Rumble_Character_CCBEARD_base000_kidsalb]": [
+    3560500904,
+    "0x904f8c31.fdata",
+    5941040,
+    243372,
+    243284
+  ],
+  "R_G1T[MPR_Rumble_Character_CCBEARD_base001_kidsalb]": [
+    1859760425,
+    "0x19287892.fdata",
+    144,
+    213555,
+    213467
+  ],
+  "R_G1T[MPR_Rumble_Character_CCBEARD_base002_kidsalb]": [
+    159019946,
+    "0x19287892.fdata",
+    429568,
+    262633,
+    262545
+  ],
+  "R_G1T[MPR_Rumble_Character_CCBEARD_base003_kidsalb]": [
+    2753246763,
+    "0x19287892.fdata",
+    964112,
+    119224,
+    119136
+  ],
+  "R_G1T[MPR_Rumble_Character_CCBEARD_base004_kidsalb]": [
+    1052506284,
+    "0x904f8c31.fdata",
+    6374848,
+    200001,
+    199913
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_eye_l_0000_kidsalb]": [
+    1708401147,
+    "0x19287892.fdata",
+    1289872,
+    53802,
+    53714
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_eyebrow_kidsalb]": [
+    4269883803,
+    "0x2041986a.fdata",
+    148048,
+    43988,
+    43900
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_eyepu_l_kidsalb]": [
+    288606177,
+    "0x19287892.fdata",
+    1436576,
+    44247,
+    44159
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_eyetw_l_kidsalb]": [
+    1384046115,
+    "0x19287892.fdata",
+    1532448,
+    23549,
+    23461
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0000_01_kidsalb]": [
+    1893189624,
+    "0x4ae43aa4.fdata",
+    8560704,
+    421283,
+    421195
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0000_01_kidsnmh]": [
+    1825482026,
+    "0x4ae43aa4.fdata",
+    9405184,
+    214502,
+    214414
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0000_01_kidsrfr]": [
+    2171342879,
+    "0x4ae43aa4.fdata",
+    9619696,
+    303004,
+    302916
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0000_02_kidsalb]": [
+    1885430265,
+    "0x4ae43aa4.fdata",
+    10326672,
+    418742,
+    418654
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0000_02_kidsnmh]": [
+    1817722667,
+    "0x4ae43aa4.fdata",
+    10745424,
+    253113,
+    253025
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0000_03_kidsalb]": [
+    1877670906,
+    "0x4ae43aa4.fdata",
+    10998720,
+    426912,
+    426824
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0000_03_kidsnmh]": [
+    1809963308,
+    "0x4ae43aa4.fdata",
+    11425632,
+    304196,
+    304108
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0000_kidsalb]": [
+    2789321730,
+    "0x19287892.fdata",
+    1557280,
+    397035,
+    396947
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0000_kidsnmh]": [
+    606153744,
+    "0x19287892.fdata",
+    1954320,
+    161653,
+    161565
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0000_kidsrfr]": [
+    66825531,
+    "0x19287892.fdata",
+    2115984,
+    278216,
+    278128
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0001_01_kidsalb]": [
+    709842327,
+    "0x4ae43aa4.fdata",
+    11986528,
+    423682,
+    423594
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0001_02_kidsalb]": [
+    702082968,
+    "0x4ae43aa4.fdata",
+    13045264,
+    421358,
+    421270
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0001_03_kidsalb]": [
+    694323609,
+    "0x4ae43aa4.fdata",
+    13466800,
+    425154,
+    425066
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0001_kidsalb]": [
+    1605974433,
+    "0x4ae43aa4.fdata",
+    13892464,
+    400053,
+    399965
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0002_01_kidsalb]": [
+    3821462326,
+    "0x4ae43aa4.fdata",
+    14292704,
+    423576,
+    423488
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0002_01_kidsrfr]": [
+    4099615581,
+    "0x4ae43aa4.fdata",
+    14716288,
+    277363,
+    277275
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0002_02_kidsalb]": [
+    3813702967,
+    "0x4ae43aa4.fdata",
+    14993840,
+    421211,
+    421123
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0002_03_kidsalb]": [
+    3805943608,
+    "0x4ae43aa4.fdata",
+    15415232,
+    425143,
+    425055
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0002_kidsalb]": [
+    422627136,
+    "0x4ae43aa4.fdata",
+    15840720,
+    400091,
+    400003
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0003_01_kidsalb]": [
+    2638115029,
+    "0x4ae43aa4.fdata",
+    16240992,
+    423759,
+    423671
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0003_02_kidsalb]": [
+    2630355670,
+    "0x4ae43aa4.fdata",
+    16664928,
+    421261,
+    421173
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0003_03_kidsalb]": [
+    2622596311,
+    "0x4ae43aa4.fdata",
+    17086368,
+    425236,
+    425148
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0003_kidsalb]": [
+    3534247135,
+    "0x4ae43aa4.fdata",
+    17511952,
+    400027,
+    399939
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0004_01_kidsalb]": [
+    1454767732,
+    "0x4ae43aa4.fdata",
+    17912160,
+    421563,
+    421475
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0004_02_kidsalb]": [
+    1447008373,
+    "0x4ae43aa4.fdata",
+    18333904,
+    418904,
+    418816
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0004_03_kidsalb]": [
+    1439249014,
+    "0x4ae43aa4.fdata",
+    18752992,
+    427148,
+    427060
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0004_kidsalb]": [
+    2350899838,
+    "0x4ae43aa4.fdata",
+    19180480,
+    397263,
+    397175
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0005_01_kidsalb]": [
+    271420435,
+    "0x4ae43aa4.fdata",
+    19577920,
+    421410,
+    421322
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0005_02_kidsalb]": [
+    263661076,
+    "0x4ae43aa4.fdata",
+    19999520,
+    418862,
+    418774
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0005_03_kidsalb]": [
+    255901717,
+    "0x4ae43aa4.fdata",
+    20418560,
+    426998,
+    426910
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0005_kidsalb]": [
+    1167552541,
+    "0x4ae43aa4.fdata",
+    20845904,
+    397197,
+    397109
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0006_01_kidsalb]": [
+    3383040434,
+    "0x4ae43aa4.fdata",
+    21243280,
+    421659,
+    421571
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0006_02_kidsalb]": [
+    3375281075,
+    "0x4ae43aa4.fdata",
+    21665120,
+    419044,
+    418956
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0006_03_kidsalb]": [
+    3367521716,
+    "0x4ae43aa4.fdata",
+    22084352,
+    427146,
+    427058
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_face_0006_kidsalb]": [
+    4279172540,
+    "0x4ae43aa4.fdata",
+    22511840,
+    397469,
+    397381
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_acce0009_kidsalb]": [
+    2366906914,
+    "0xced5147f.fdata",
+    147031744,
+    43988,
+    43900
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_acce0018_kidsalb]": [
+    3042953472,
+    "0xced5147f.fdata",
+    147103056,
+    43988,
+    43900
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_acce0048_kidsalb]": [
+    4263839005,
+    "0x19287892.fdata",
+    2511456,
+    43988,
+    43900
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_acce0051_kidsalb]": [
+    2259426549,
+    "0xced5147f.fdata",
+    147235616,
+    43988,
+    43900
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_dlc_hair0001_kidsalb]": [
+    674473564,
+    "MountPoint_2/0x0343f586.fdata",
+    1373792,
+    3152827,
+    3152739
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_dlc_hair0001_kidsnmh]": [
+    606765966,
+    "MountPoint_2/0x0343f586.fdata",
+    4526848,
+    1292386,
+    1292298
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_dlc_hair0001_kidsocc]": [
+    2239459092,
+    "MountPoint_2/0x0343f586.fdata",
+    5819248,
+    1388048,
+    1387960
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0001_kidsalb]": [
+    4263787576,
+    "0xced5147f.fdata",
+    147412976,
+    3221437,
+    3221349
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0001_kidsnmh]": [
+    3916268138,
+    "0xced5147f.fdata",
+    150634416,
+    1292386,
+    1292298
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0001_kidsocc]": [
+    2690457840,
+    "0xced5147f.fdata",
+    151926816,
+    1452846,
+    1452758
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0002_kidsalb]": [
+    2563047097,
+    "0xced5147f.fdata",
+    153380016,
+    3265811,
+    3265723
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0003_kidsalb]": [
+    862306618,
+    "0xced5147f.fdata",
+    156646192,
+    3741684,
+    3741596
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0003_kidsocc]": [
+    3583944178,
+    "0xced5147f.fdata",
+    160387888,
+    1393047,
+    1392959
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0004_kidsalb]": [
+    3456533435,
+    "0xced5147f.fdata",
+    161781296,
+    2045044,
+    2044956
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0004_kidsnmh]": [
+    3109013997,
+    "0xced5147f.fdata",
+    163826352,
+    827405,
+    827317
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0004_kidsocc]": [
+    1883203699,
+    "0xced5147f.fdata",
+    164653760,
+    863187,
+    863099
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0005_kidsalb]": [
+    1755792956,
+    "0xced5147f.fdata",
+    165517536,
+    3192940,
+    3192852
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0005_kidsnmh]": [
+    1408273518,
+    "0xced5147f.fdata",
+    168710480,
+    1151733,
+    1151645
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0005_kidsocc]": [
+    182463220,
+    "0xced5147f.fdata",
+    169862224,
+    1956382,
+    1956294
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0006_kidsalb]": [
+    55052477,
+    "0xced5147f.fdata",
+    171818960,
+    2688651,
+    2688563
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0006_kidsnmh]": [
+    4002500335,
+    "0xced5147f.fdata",
+    174507616,
+    1309492,
+    1309404
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0006_kidsocc]": [
+    2776690037,
+    "0xced5147f.fdata",
+    175817120,
+    2154443,
+    2154355
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0007_kidsalb]": [
+    2649279294,
+    "0xced5147f.fdata",
+    178005200,
+    2242719,
+    2242631
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0007_kidsnmh]": [
+    2301759856,
+    "0xced5147f.fdata",
+    180247920,
+    692419,
+    692331
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0007_kidsocc]": [
+    1075949558,
+    "0xced5147f.fdata",
+    180940352,
+    943526,
+    943438
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0008_kidsalb]": [
+    948538815,
+    "0xced5147f.fdata",
+    181924448,
+    3849103,
+    3849015
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0008_kidsocc]": [
+    3670176375,
+    "0xced5147f.fdata",
+    185773552,
+    1451580,
+    1451492
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0009_kidsalb]": [
+    3542765632,
+    "0xced5147f.fdata",
+    187225488,
+    2411608,
+    2411520
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0009_kidsnmh]": [
+    3195246194,
+    "0xced5147f.fdata",
+    189637104,
+    1040653,
+    1040565
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0009_kidsocc]": [
+    1969435896,
+    "0xced5147f.fdata",
+    190677760,
+    1805283,
+    1805195
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0010_kidsalb]": [
+    644866838,
+    "0xced5147f.fdata",
+    193782976,
+    3543797,
+    3543709
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0010_kidsnmh]": [
+    297347400,
+    "0xced5147f.fdata",
+    197326784,
+    1222301,
+    1222213
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0010_kidsocc]": [
+    3366504398,
+    "0xced5147f.fdata",
+    198549088,
+    1383206,
+    1383118
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0011_kidsalb]": [
+    3239093655,
+    "0xced5147f.fdata",
+    199932432,
+    3710752,
+    3710664
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0012_kidsalb]": [
+    1538353176,
+    "0xced5147f.fdata",
+    204571744,
+    3002692,
+    3002604
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0012_kidsnmh]": [
+    1190833738,
+    "0xced5147f.fdata",
+    207574448,
+    1078451,
+    1078363
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0012_kidsocc]": [
+    4259990736,
+    "0xced5147f.fdata",
+    208652912,
+    1908761,
+    1908673
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0013_kidsalb]": [
+    4132579993,
+    "0xced5147f.fdata",
+    211767424,
+    3451233,
+    3451145
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0013_kidsnmh]": [
+    3785060555,
+    "0xced5147f.fdata",
+    215218672,
+    1277208,
+    1277120
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0013_kidsocc]": [
+    2559250257,
+    "0xced5147f.fdata",
+    216495888,
+    1413066,
+    1412978
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0014_kidsalb]": [
+    2431839514,
+    "0xced5147f.fdata",
+    218846752,
+    2348803,
+    2348715
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0014_kidsnmh]": [
+    2084320076,
+    "0xced5147f.fdata",
+    221195568,
+    988061,
+    987973
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0014_kidsocc]": [
+    858509778,
+    "0xced5147f.fdata",
+    222183632,
+    1135870,
+    1135782
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0015_kidsalb]": [
+    731099035,
+    "0xced5147f.fdata",
+    224156672,
+    3757723,
+    3757635
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0015_kidsnmh]": [
+    383579597,
+    "0xced5147f.fdata",
+    227914400,
+    100245,
+    100157
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0015_kidsocc]": [
+    3452736595,
+    "0xced5147f.fdata",
+    228014656,
+    262261,
+    262173
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0016_kidsalb]": [
+    3325325852,
+    "0xced5147f.fdata",
+    228277504,
+    3785442,
+    3785354
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0016_kidsocc]": [
+    1751996116,
+    "0xced5147f.fdata",
+    232062960,
+    1494300,
+    1494212
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0017_kidsalb]": [
+    1624585373,
+    "0xced5147f.fdata",
+    233557616,
+    3092075,
+    3091987
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0018_kidsalb]": [
+    4218812190,
+    "0xced5147f.fdata",
+    236683088,
+    1917488,
+    1917400
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0018_kidsnmh]": [
+    3871292752,
+    "0xced5147f.fdata",
+    238600576,
+    1187498,
+    1187410
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0018_kidsocc]": [
+    2645482454,
+    "0xced5147f.fdata",
+    239788080,
+    1088237,
+    1088149
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0019_kidsalb]": [
+    2518071711,
+    "0xced5147f.fdata",
+    240876448,
+    1418991,
+    1418903
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0019_kidsnmh]": [
+    2170552273,
+    "0xced5147f.fdata",
+    242295440,
+    857028,
+    856940
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0019_kidsocc]": [
+    944741975,
+    "0xced5147f.fdata",
+    243152480,
+    712730,
+    712642
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0020_kidsalb]": [
+    3915140213,
+    "0xced5147f.fdata",
+    243865344,
+    3535844,
+    3535756
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0020_kidsnmh]": [
+    3567620775,
+    "0xced5147f.fdata",
+    247401200,
+    1114748,
+    1114660
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0020_kidsocc]": [
+    2341810477,
+    "0xced5147f.fdata",
+    248515952,
+    1410655,
+    1410567
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0021_kidsalb]": [
+    2214399734,
+    "0xced5147f.fdata",
+    250822144,
+    3658844,
+    3658756
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0021_kidsnmh]": [
+    1866880296,
+    "0xced5147f.fdata",
+    254480992,
+    1286612,
+    1286524
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0022_kidsalb]": [
+    513659255,
+    "0xced5147f.fdata",
+    255767744,
+    1080748,
+    1080660
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0022_kidsnmh]": [
+    166139817,
+    "0xced5147f.fdata",
+    256848496,
+    668211,
+    668123
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0022_kidsocc]": [
+    3235296815,
+    "0xced5147f.fdata",
+    257516720,
+    558341,
+    558253
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0023_kidsalb]": [
+    3107886072,
+    "0xced5147f.fdata",
+    258075424,
+    3092677,
+    3092589
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0023_kidsnmh]": [
+    2760366634,
+    "0xced5147f.fdata",
+    261168112,
+    1057254,
+    1057166
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0023_kidsocc]": [
+    1534556336,
+    "0xced5147f.fdata",
+    262225376,
+    1752181,
+    1752093
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0024_kidsalb]": [
+    1407145593,
+    "0xced5147f.fdata",
+    264965056,
+    3332252,
+    3332164
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0024_kidsnmh]": [
+    1059626155,
+    "0xced5147f.fdata",
+    268297312,
+    1312091,
+    1312003
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0024_kidsocc]": [
+    4128783153,
+    "0xced5147f.fdata",
+    269609408,
+    2144131,
+    2144043
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0025_kidsalb]": [
+    4001372410,
+    "0xced5147f.fdata",
+    271786336,
+    3540383,
+    3540295
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0025_kidsnmh]": [
+    3653852972,
+    "0xced5147f.fdata",
+    275326720,
+    1260885,
+    1260797
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0025_kidsocc]": [
+    2428042674,
+    "0xced5147f.fdata",
+    276587616,
+    1531382,
+    1531294
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0026_kidsalb]": [
+    2300631931,
+    "0xced5147f.fdata",
+    279087104,
+    3479450,
+    3479362
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0026_kidsnmh]": [
+    1953112493,
+    "0xced5147f.fdata",
+    282566560,
+    1218943,
+    1218855
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0026_kidsocc]": [
+    727302195,
+    "0xced5147f.fdata",
+    283785504,
+    1390341,
+    1390253
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0027_kidsalb]": [
+    599891452,
+    "0xced5147f.fdata",
+    286114928,
+    3758992,
+    3758904
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0028_kidsalb]": [
+    3194118269,
+    "0xced5147f.fdata",
+    289874048,
+    2335998,
+    2335910
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0028_kidsnmh]": [
+    2846598831,
+    "0xced5147f.fdata",
+    292210048,
+    703782,
+    703694
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0028_kidsocc]": [
+    1620788533,
+    "0xced5147f.fdata",
+    292913840,
+    1415519,
+    1415431
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0029_kidsalb]": [
+    1493377790,
+    "0xced5147f.fdata",
+    294329712,
+    3839072,
+    3838984
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0029_kidsocc]": [
+    4215015350,
+    "0xced5147f.fdata",
+    298168784,
+    823777,
+    823689
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0030_kidsalb]": [
+    2890446292,
+    "0xced5147f.fdata",
+    299431664,
+    2312147,
+    2312059
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0030_kidsnmh]": [
+    2542926854,
+    "0xced5147f.fdata",
+    301743824,
+    738464,
+    738376
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0030_kidsocc]": [
+    1317116556,
+    "0xced5147f.fdata",
+    302482288,
+    1037160,
+    1037072
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0032_kidsalb]": [
+    3783932630,
+    "0xced5147f.fdata",
+    304550832,
+    3442586,
+    3442498
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0032_kidsnmh]": [
+    3436413192,
+    "0xced5147f.fdata",
+    307993424,
+    1027094,
+    1027006
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0032_kidsocc]": [
+    2210602894,
+    "0xced5147f.fdata",
+    309020528,
+    1152393,
+    1152305
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0033_kidsalb]": [
+    2083192151,
+    "0xced5147f.fdata",
+    311368784,
+    3806962,
+    3806874
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0033_kidsnmh]": [
+    1735672713,
+    "0xced5147f.fdata",
+    315175760,
+    1180158,
+    1180070
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0033_kidsocc]": [
+    509862415,
+    "0xced5147f.fdata",
+    316355920,
+    1994619,
+    1994531
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0034_kidsalb]": [
+    382451672,
+    "0xced5147f.fdata",
+    318350672,
+    3402974,
+    3402886
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0034_kidsnmh]": [
+    34932234,
+    "0xced5147f.fdata",
+    321753648,
+    1153017,
+    1152929
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0034_kidsocc]": [
+    3104089232,
+    "0xced5147f.fdata",
+    322906672,
+    1314496,
+    1314408
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0035_kidsalb]": [
+    2976678489,
+    "0xced5147f.fdata",
+    325346320,
+    2275744,
+    2275656
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0035_kidsnmh]": [
+    2629159051,
+    "0xced5147f.fdata",
+    327622064,
+    735515,
+    735427
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0035_kidsocc]": [
+    1403348753,
+    "0xced5147f.fdata",
+    328357584,
+    1805709,
+    1805621
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0036_kidsalb]": [
+    1275938010,
+    "0xced5147f.fdata",
+    331271200,
+    3478404,
+    3478316
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0036_kidsnmh]": [
+    928418572,
+    "0xced5147f.fdata",
+    334749616,
+    1253217,
+    1253129
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0036_kidsocc]": [
+    3997575570,
+    "0xced5147f.fdata",
+    336002848,
+    2172781,
+    2172693
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0037_kidsalb]": [
+    3870164827,
+    "0xced5147f.fdata",
+    338175984,
+    3124902,
+    3124814
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0037_kidsnmh]": [
+    3522645389,
+    "0xced5147f.fdata",
+    341300896,
+    1020237,
+    1020149
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0037_kidsocc]": [
+    2296835091,
+    "0xced5147f.fdata",
+    342321136,
+    1281084,
+    1280996
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0038_kidsalb]": [
+    2169424348,
+    "0xced5147f.fdata",
+    344571056,
+    1045638,
+    1045550
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0038_kidsnmh]": [
+    1821904910,
+    "0xced5147f.fdata",
+    345616704,
+    526430,
+    526342
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0038_kidsocc]": [
+    596094612,
+    "0xced5147f.fdata",
+    346143136,
+    461931,
+    461843
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0039_kidsalb]": [
+    468683869,
+    "0xced5147f.fdata",
+    346605648,
+    3811581,
+    3811493
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0039_kidsnmh]": [
+    121164431,
+    "0xced5147f.fdata",
+    350417232,
+    1309799,
+    1309711
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0039_kidsocc]": [
+    3190321429,
+    "0xced5147f.fdata",
+    351727040,
+    2304694,
+    2304606
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0040_kidsalb]": [
+    1865752371,
+    "0xced5147f.fdata",
+    354032096,
+    1904208,
+    1904120
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0040_kidsnmh]": [
+    1518232933,
+    "0xced5147f.fdata",
+    355936304,
+    1049397,
+    1049309
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0040_kidsocc]": [
+    292422635,
+    "0xced5147f.fdata",
+    356985712,
+    1741859,
+    1741771
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0041_kidsalb]": [
+    165011892,
+    "0xced5147f.fdata",
+    359907120,
+    1422775,
+    1422687
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0041_kidsnmh]": [
+    4112459750,
+    "0xced5147f.fdata",
+    361329904,
+    655351,
+    655263
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0041_kidsocc]": [
+    2886649452,
+    "0xced5147f.fdata",
+    361985264,
+    1513359,
+    1513271
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0042_kidsalb]": [
+    2759238709,
+    "0xced5147f.fdata",
+    364737120,
+    3232261,
+    3232173
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0042_kidsnmh]": [
+    2411719271,
+    "0xced5147f.fdata",
+    367969392,
+    1307847,
+    1307759
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0042_kidsocc]": [
+    1185908973,
+    "0xced5147f.fdata",
+    369277248,
+    2126579,
+    2126491
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0043_kidsalb]": [
+    1058498230,
+    "0xced5147f.fdata",
+    371403968,
+    3121578,
+    3121490
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0043_kidsnmh]": [
+    710978792,
+    "0xced5147f.fdata",
+    374525552,
+    1086687,
+    1086599
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0043_kidsocc]": [
+    3780135790,
+    "0xced5147f.fdata",
+    375612240,
+    1488275,
+    1488187
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0044_kidsalb]": [
+    3652725047,
+    "0xced5147f.fdata",
+    377100880,
+    2084343,
+    2084255
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0044_kidsnmh]": [
+    3305205609,
+    "0xced5147f.fdata",
+    379185232,
+    762206,
+    762118
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0044_kidsocc]": [
+    2079395311,
+    "0xced5147f.fdata",
+    379947440,
+    1234540,
+    1234452
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0045_kidsalb]": [
+    1951984568,
+    "0xced5147f.fdata",
+    381182336,
+    3483424,
+    3483336
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0045_kidsnmh]": [
+    1604465130,
+    "0xced5147f.fdata",
+    384665760,
+    1269360,
+    1269272
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0045_kidsocc]": [
+    378654832,
+    "0xced5147f.fdata",
+    385935120,
+    1585946,
+    1585858
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0046_kidsalb]": [
+    251244089,
+    "0xced5147f.fdata",
+    387521424,
+    1378045,
+    1377957
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0046_kidsnmh]": [
+    4198691947,
+    "0xced5147f.fdata",
+    388899472,
+    870242,
+    870154
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0046_kidsocc]": [
+    2972881649,
+    "0xced5147f.fdata",
+    389769728,
+    906960,
+    906872
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0047_kidsalb]": [
+    2845470906,
+    "0xced5147f.fdata",
+    390676816,
+    1493254,
+    1493166
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0047_kidsnmh]": [
+    2497951468,
+    "0xced5147f.fdata",
+    392170080,
+    875777,
+    875689
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0047_kidsocc]": [
+    1272141170,
+    "0xced5147f.fdata",
+    393045872,
+    841814,
+    841726
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0048_kidsalb]": [
+    1144730427,
+    "0xced5147f.fdata",
+    393887824,
+    1870642,
+    1870554
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0048_kidsnmh]": [
+    797210989,
+    "0xced5147f.fdata",
+    395758480,
+    1325637,
+    1325549
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0048_kidsocc]": [
+    3866367987,
+    "0xced5147f.fdata",
+    397084128,
+    1221471,
+    1221383
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0049_kidsalb]": [
+    3738957244,
+    "0xced5147f.fdata",
+    398305728,
+    1850010,
+    1849922
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0049_kidsnmh]": [
+    3391437806,
+    "0xced5147f.fdata",
+    400155744,
+    1292901,
+    1292813
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0049_kidsocc]": [
+    2165627508,
+    "0xced5147f.fdata",
+    401448656,
+    1211737,
+    1211649
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0050_kidsalb]": [
+    841058450,
+    "0xced5147f.fdata",
+    402660528,
+    1444978,
+    1444890
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0050_kidsnmh]": [
+    493539012,
+    "0xced5147f.fdata",
+    404105520,
+    762252,
+    762164
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0050_kidsocc]": [
+    3562696010,
+    "0xced5147f.fdata",
+    404867776,
+    844934,
+    844846
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0051_kidsalb]": [
+    3435285267,
+    "0xced5147f.fdata",
+    405712848,
+    1537139,
+    1537051
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0051_kidsnmh]": [
+    3087765829,
+    "0xced5147f.fdata",
+    407250000,
+    809876,
+    809788
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0051_kidsocc]": [
+    1861955531,
+    "0xced5147f.fdata",
+    408059888,
+    884684,
+    884596
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0052_kidsalb]": [
+    1734544788,
+    "0xced5147f.fdata",
+    408944704,
+    1668825,
+    1668737
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0052_kidsnmh]": [
+    1387025350,
+    "0xced5147f.fdata",
+    410613536,
+    971632,
+    971544
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0052_kidsocc]": [
+    161215052,
+    "0xced5147f.fdata",
+    411585168,
+    939952,
+    939864
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0054_kidsalb]": [
+    2628031126,
+    "0xced5147f.fdata",
+    412525376,
+    2939581,
+    2939493
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0054_kidsnmh]": [
+    2280511688,
+    "0xced5147f.fdata",
+    415464960,
+    1749362,
+    1749274
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hair0054_kidsocc]": [
+    1054701390,
+    "0xced5147f.fdata",
+    417214336,
+    1453615,
+    1453527
+  ],
+  "R_G1T[MPR_Rumble_Character_CCHAIR_hairscm0044_kidsalb]": [
+    948934820,
+    "0xced5147f.fdata",
+    422352192,
+    1994017,
+    1993929
+  ],
+  "R_G1T[MPR_Rumble_Character_M0012Hans_eyeglass_kidsalb]": [
+    3535999140,
+    "0x22a96332.fdata",
+    168703136,
+    305115,
+    305027
+  ],
+  "R_G1T[MPR_Rumble_Character_M0012Hans_glass_BLEND_kidsalb]": [
+    1977557939,
+    "0x22a96332.fdata",
+    171447664,
+    208,
+    120
+  ],
+  "R_G1T[MPR_Rumble_Character_M0100HeroM_goggles_kidsalb]": [
+    2140488682,
+    "0x5bfa73f3.fdata",
+    18318048,
+    294298,
+    294210
+  ],
+  "RtRigEnt.CharacterCreate.FaceEditCheek.mud": [
+    3737887603,
+    "0xaf1960fa.fdata",
+    108188448,
+    21091,
+    87216
+  ],
+  "RtRigEnt.CharacterCreate.FaceEditChin.mud": [
+    2117033223,
+    "0xaf1960fa.fdata",
+    108209552,
+    18351,
+    74692
+  ],
+  "RtRigEnt.CharacterCreate.FaceEditEar.mud": [
+    1885757059,
+    "0xaf1960fa.fdata",
+    108227904,
+    5324,
+    18268
+  ],
+  "RtRigEnt.CharacterCreate.FaceEditEye.mud": [
+    1456335326,
+    "0xaf1960fa.fdata",
+    108233232,
+    36333,
+    151108
+  ],
+  "RtRigEnt.CharacterCreate.FaceEditEyebrow.mud": [
+    3685609686,
+    "0xaf1960fa.fdata",
+    108278096,
+    21423,
+    87724
+  ],
+  "RtRigEnt.CharacterCreate.FaceEditForehead.mud": [
+    1221538229,
+    "0xaf1960fa.fdata",
+    108299520,
+    2025,
+    5804
+  ],
+  "RtRigEnt.CharacterCreate.FaceEditHairline.mud": [
+    2807702843,
+    "0xaf1960fa.fdata",
+    108301552,
+    1804,
+    4864
+  ],
+  "RtRigEnt.CharacterCreate.FaceEditJaw.mud": [
+    3572055757,
+    "0xaf1960fa.fdata",
+    108303360,
+    5636,
+    20100
+  ],
+  "RtRigEnt.CharacterCreate.FaceEditMouth.mud": [
+    2756651828,
+    "0xaf1960fa.fdata",
+    108309008,
+    29226,
+    124196
+  ],
+  "RtRigEnt.CharacterCreate.FaceEditNose.mud": [
+    1877010014,
+    "0xaf1960fa.fdata",
+    108338240,
+    12100,
+    48876
+  ]
+}

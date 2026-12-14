@@ -1,7 +1,6 @@
 """Read AOT3 save chunks and archive entries using Windows CNG and local game data.
 
-The editor can call configure_game(directory) once, or pass game_directory to
-decrypt directly. No save data, game files or persistent settings are written.
+Call configure_game(directory) once or pass game_directory to decrypt.
 """
 import ctypes as C
 import hashlib

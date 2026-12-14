@@ -1,7 +1,7 @@
-"""In-memory codec for AOT3's 00000003.bin appearance chunk.
+"""Decode and rebuild the 00000003.bin appearance chunk in memory.
 
-The caller handles backups and installation. This module never writes files.
-The first record is the active player and cannot be replaced.
+The first row holds the active character. Preset imports update one of
+the ten following rows. The caller handles backups and installation.
 """
 import json
 import re

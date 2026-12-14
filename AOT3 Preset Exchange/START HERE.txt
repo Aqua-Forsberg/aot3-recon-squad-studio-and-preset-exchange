@@ -1,93 +1,88 @@
-AOT3 PRESET EXCHANGE   /   1.0   /   Windows x64
+AOT3 PRESET EXCHANGE 1.0
+A.O.T. 3  /  Steam  /  Windows x64
 
-Export one character from your Steam demo or full game. A friend can load
-that look into a numbered preset slot in the full game, then use it for
-their character or give it to a recruit in Recon Squad Studio.
+Preset Exchange saves a single character design as an .aot3look file.
+The Steam demo and full game both support export. The full game can
+import a design into any of the ten numbered character presets.
 
 FULL GAME SETUP
 
-1. Save your progress, close the game and let Steam Cloud finish syncing.
-   Keep a separate copy of your save before importing.
-2. Install the full AOT3 Mod Loader download separately. Extract its
-   contents beside AOT3.exe. Version 1.0.7 was tested.
-3. Extract both folders from this release beside AOT3.exe. Check the
-   following paths. There should be no extra download folder in between.
+1. Save progress, close the game and let Steam Cloud finish syncing.
+   Keep a separate save backup before importing.
+
+2. Install the full AOT3 Mod Loader package beside AOT3.exe. Its runtime
+   supplies Python. Extract AOT3 Preset Exchange into the same folder.
+   The resulting layout should contain these files.
 
    AOT3\AOT3.exe
    AOT3\aot3mods\runtime\python\python.exe
    AOT3\AOT3 Preset Exchange\Open Preset Exchange.cmd
-   AOT3\Recon Squad Studio\Open Recon Squad Studio.cmd
 
-4. Open Preset Exchange.cmd uses the loader's runtime. You do not need to
-   install Python separately. Check the Game and Save fields, then click
-   Load save if needed. Manual saves and autosaves can contain different
-   looks. A typical manual save lives here.
+3. Run Open Preset Exchange.cmd. Check Game and Save, then select Load
+   save. Manual saves and autosaves can contain different presets.
+   A typical manual save is in the following folder.
 
    %LOCALAPPDATA%\KoeiTecmo\AOT3\<Steam ID>\SAVEDATA1
 
-DEMO ONLY   /   EXPORT A CHARACTER WITHOUT OWNING THE FULL GAME
+DEMO SETUP FOR EXPORT
 
-1. Create your character, save in the Steam demo, exit and let Steam sync.
-2. Make a folder anywhere, such as Documents\Preset Tools. Place the
-   AOT3 Preset Exchange folder from this download inside it.
-3. From the separate full AOT3 Mod Loader ZIP, extract just the
-   aot3mods\runtime folder there. Keep the aot3mods parent folder.
-   Check these two paths before continuing.
+1. Create a character, save in the Steam demo, exit and let Steam sync.
+
+2. Create a separate folder such as Documents\Preset Tools. Place the
+   AOT3 Preset Exchange folder there. Extract just the aot3mods\runtime
+   folder from the full Mod Loader ZIP, keeping the aot3mods parent.
 
    Preset Tools\aot3mods\runtime\python\python.exe
    Preset Tools\AOT3 Preset Exchange\Open Preset Exchange.cmd
 
    Leave dinput8.dll and the plugins folder out of the demo installation.
-   You do not need Recon Squad Studio for this step.
-4. Double-click Open Preset Exchange.cmd. Click EXE... to select the
-   installed AOT3_Demo.exe if needed. If both editions are installed,
-   you can also use Load demo save. The usual Save folder is
+
+3. Run Open Preset Exchange.cmd. Use EXE... to select AOT3_Demo.exe.
+   With both editions installed, Load demo save also opens the demo
+   character. The standard demo save folder is
 
    %LOCALAPPDATA%\KoeiTecmo\AOT3_Demo\AUTOSAVE
 
-5. Click Load save and check for DEMO / EXPORT ONLY. Follow SEND A LOOK.
-   Import and restore are disabled for the demo.
+4. Click Load save and check for DEMO / EXPORT ONLY. Demo saves support
+   export only. Import and restore require a full-game save.
 
-SEND A LOOK
+EXPORT A CHARACTER
 
-1. Select Player for your current character or choose any filled slot.
-2. Click Export selected look and give the file a new name outside the save.
-3. Send only the .aot3look file. The recipient will see your file name.
-   Keep your save, 00000003.bin and backups private.
+1. Select Player for the active character or choose a filled preset.
+2. Click Export selected look and save the file outside the save folder.
+3. Share the .aot3look file. Keep the original save and backups private.
 
-The file includes creator settings such as face, body, hair, colors,
-accessories, outfit and voice selection. It omits the save's character
-name, account, inventory and story progress. Both players need the
-content used by the look. The file contains no game assets.
+The file stores character creator settings, including face and body
+sliders, hair, colors, accessories, outfit and voice selection. Both
+installations need the content used by the design. DLC, other mods and
+lighting can affect the result.
 
-RECEIVE A LOOK   /   FULL GAME ONLY
+IMPORT A CHARACTER
 
-1. With the game closed, load the destination save. Click Open .aot3look
-   and choose a file from someone you trust. Check the preview.
-2. Check the destination. The first empty slot is selected when available.
-   You can choose any slot from 1 to 10. A filled slot will be replaced.
-3. Click Import into slot and confirm. Your active player stays unchanged.
-4. To wear it yourself, load the preset in the game's character editor.
-   To give it to a scout, load the same save in Recon Squad Studio after
-   importing. Select the scout and slot, click Assign copy, then Apply mod.
-   You can now reuse the slot. The scout keeps their own voice and name.
+1. With AOT3 closed, load the destination save. Click Open .aot3look,
+   select a trusted file and review the preview.
+2. Select a destination from 1 to 10. The first empty slot is selected
+   when available. Importing into a filled slot replaces that preset.
+3. Click Import into slot and confirm. The active player stays unchanged.
+4. To use the design on the player, load the preset in the character
+   editor. To use it on a recruit, open the same save in Recon Squad
+   Studio, select the scout and preset, then choose Assign copy and
+   Apply mod. The scout keeps a separate copy and the original voice.
 
-UNDO AND COMPATIBILITY
+RESTORE A SLOT
 
-Before each import or restore, the tool backs up and verifies the selected
-save's 00000003.bin. To undo, select the backup by time and slot at the
-bottom of the window, click Restore slot and confirm. This restores only
-that slot. Backups are grouped by save in
+Preset Exchange backs up and verifies 00000003.bin before each import or
+restore. Select a backup by time and slot, then click Restore slot and
+confirm. This restores the selected slot while preserving later changes
+to other slots. Backups are grouped by save in
 
    %LOCALAPPDATA%\Recon Preset Exchange\Backups
 
-Existing .aot3look files and backups from 0.1.x remain usable. This
-release checks the game build and may reject an update until it is tested.
-The demo-to-full-game transfer was checked on copies of real saves.
-Different DLC, mods and lighting can affect the in-game result.
+Existing .aot3look files and backups from 0.1.x remain compatible.
+The editor checks the executable against the supported Steam builds.
 
-Supported Steam executable SHA-256 values
-AOT3.exe
+AOT3.exe SHA-256
 7025ed923ee5561d4102f3bcb33739039347076d05e8f7625da41d4d374fee13
-AOT3_Demo.exe
+
+AOT3_Demo.exe SHA-256
 caecd8e19186abcce9ea18c6a9ca8a22f42339a54349fa802987f7d6214de24a

@@ -1,13 +1,17 @@
-"""Portable editor backend. The two game save chunks are read-only."""
+"""Manage staged roster edits, validate compatible mod files and apply changes."""
 from pathlib import Path
 from datetime import datetime
 import hashlib
 import os
 import tempfile
 
+import aliases
 import cap99
 import decode_aot3_save
 import locations
+import mirror
+import portrait_pack
+import portraits
 import profiles
 import roster
 import snapshot
@@ -15,12 +19,18 @@ import snapshot
 BUILD = "7025ed923ee5561d4102f3bcb33739039347076d05e8f7625da41d4d374fee13"
 PLUGIN = Path('plugins/ScoutLooks.dll')
 CONFIG = Path('aot3mods/ScoutLooks/scouts.bin')
+NAMES = CONFIG.with_name('names.bin')
+MIRRORS = CONFIG.with_name('mirrors.bin')
+ROUTES = CONFIG.with_name('portraits.bin')
+PORTRAIT_PATHS = (ROUTES, *portrait_pack.PATHS)
 CAP = Path('asset/archive/z_ReconSquad99.arc')
 BINARY = Path(__file__).with_name('ScoutLooks.dll')
 CAP_HASH = '4d81323b06045e5d32b92dea4610e512916a5969ae888fa025d14d1d69365a84'
-PLUGIN_HASH = 'e0d822a70b41ff41d6d7309361ccb5bff04b2ee122c86fe06346a421fc67f7a1'
+PLUGIN_HASH = '4d025020e8f020822fab93d44e53d8d7c212cd2619f2c71690e4add0de23da64'
 # Only upgrade recognized ScoutLooks releases.
 PREVIOUS_PLUGIN_HASHES = {
+    '5b6216d02fdac359670f2e8fae1b50a06fbb53dc67135964efdd35a341037187',  # 1.1 through 1.3
+    'e0d822a70b41ff41d6d7309361ccb5bff04b2ee122c86fe06346a421fc67f7a1',  # 0.3.5 / 1.0
     'c2d004c1249273042fd0b3ec8c2a949f468c8e7b8c8b27073388eacdb15cd8e8',  # 0.3, 0.3.1
     '3d9ad531f3ac437bb1de1dbdb1908d43ae86e35a415a4b2c7cbba6add0e56be2',  # 0.3.2
     '56edd04a7788358172f0511c0ce58dbf96867ff3348ab2e114f3d843fad1b301',  # 0.3.3
@@ -74,7 +84,6 @@ def loader_problem(game):
         return None
     hint = ''
     # Look only one level down for an accidentally nested loader extraction.
-    # Never move a DLL or replace an existing mod on the player's behalf.
     try:
         for folder in game.iterdir():
             if (folder.is_dir() and not folder.is_symlink() and
@@ -84,7 +93,7 @@ def loader_problem(game):
                 break
     except OSError:
         pass
-    return ('Custom looks require AOT3 Mod Loader.\n\n'
+    return ('Custom looks and names require AOT3 Mod Loader.\n\n'
             f'Studio could not find {" and ".join(missing)} beside AOT3.exe in\n{game}\n\n'
             f'{hint}Check the Game folder in Studio. With AOT3 closed, extract the contents '
             'of the separate Mod Loader ZIP directly beside AOT3.exe. See START HERE.txt '
@@ -125,7 +134,7 @@ def write_mod(game, changes):
     game = Path(game).resolve()
     for part, (old, new) in changes.items():
         dest = game / part
-        if part not in (PLUGIN, CONFIG, CAP) or dest.resolve() != dest or read(dest) != old:
+        if part not in (PLUGIN, CONFIG, NAMES, MIRRORS, CAP, *PORTRAIT_PATHS) or dest.resolve() != dest or read(dest) != old:
             raise ValueError(f'Unexpected destination or changed file at {part}')
     backup = game / 'aot3mods/ScoutLooks/backups' / datetime.now().strftime('%Y%m%d-%H%M%S-%f')
     if backup.resolve() != backup:
@@ -170,6 +179,18 @@ class Project:
         self.before = read(self.game / CONFIG)
         self.looks = profiles.decode(self.before) if self.before is not None else {}
         self.initial = self.looks.copy()
+        self.before_names = read(self.game / NAMES)
+        self.names = aliases.decode(self.before_names) if self.before_names is not None else {}
+        self.initial_names = self.names.copy()
+        self.before_mirrors = read(self.game / MIRRORS)
+        saved = mirror.decode(self.before_mirrors) if self.before_mirrors is not None else {}
+        self.mirrors = mirror.matching(saved, self.looks)
+        self.initial_mirrors = self.mirrors.copy()
+        self.before_portraits = {path:read(self.game / path) for path in PORTRAIT_PATHS}
+        self.initial_auto = self.auto_portraits = self.before_portraits[ROUTES] is not None
+        self.skipped = {}
+        self.portrait_warnings = {}
+        self._icons = {}
         self.cap = read(self.game / CAP)
         self.loader_cap = cap99.has_loader_cap(self.game)
         self.undo = []
@@ -181,14 +202,154 @@ class Project:
         value = self.looks.get(profiles.key(scout))
         return value if value and value[0] == scout['visual'] else None
 
-    def unmatched(self):
-        return set(self.looks) - {profiles.key(r) for r in self.people if self.assigned(r)}
+    @property
+    def dirty(self):
+        return (self.looks != self.initial or self.names != self.initial_names
+                or self.mirrors != self.initial_mirrors
+                or self.auto_portraits != self.initial_auto)
 
-    def remember(self, updated):
-        if updated != self.looks:
-            profiles.encode(updated)
-            self.undo.append(self.looks)
-            self.looks = updated
+    def other_side(self, scout):
+        return self.mirrors.get(profiles.key(scout)) == scout['visual']
+
+    def set_other_side(self, serial, enabled):
+        scout = self.by_id[serial]
+        if not self.assigned(scout):
+            raise ValueError('Assign a saved look before changing the portrait.')
+        updated = self.mirrors.copy()
+        key = profiles.key(scout)
+        if enabled:
+            updated[key] = scout['visual']
+        else:
+            updated.pop(key, None)
+        self.remember(self.looks, mirrors=updated)
+
+    def preview(self, scout, *, other_side=None):
+        """Cache each model view separately for the dialog and game textures."""
+        value = self.assigned(scout)
+        if not value:
+            raise ValueError('Assign a saved look before previewing this scout.')
+        look = value[2]
+        if other_side is None:
+            other_side = self.other_side(scout)
+        key = (look, other_side)
+        if key not in self._icons:
+            warnings = []
+            try:
+                from portrait import generate
+                icon = generate(self.game, look, warnings=warnings, other_side=other_side)
+            except ImportError as e:
+                raise ValueError('Portraits require the full Mod Loader runtime with NumPy and Pillow. '
+                                 'Use Open Recon Squad Studio.cmd in the game folder.') from e
+            if len(self._icons) >= 2 * profiles.MAX_PROFILES:
+                self._icons.pop(next(iter(self._icons)))
+            self._icons[key] = (icon, tuple(dict.fromkeys(warnings)))
+        return self._icons[key][0]
+
+    def preview_warnings(self, scout, *, other_side=None):
+        if other_side is None:
+            other_side = self.other_side(scout)
+        value = self.assigned(scout)
+        item = self._icons.get((value[2], other_side)) if value else None
+        return item[1] if item else ()
+
+    def _plan_portraits(self, changes, progress):
+        self.skipped = {}
+        self.portrait_warnings = {}
+        old = self.before_portraits
+        if not (self.auto_portraits or self.initial_auto):
+            return
+        if any(read(self.game / k) != v for k,v in old.items()):
+            raise ValueError('Another session changed the portraits. Reload first.')
+        if any(v is not None for v in old.values()):
+            if not (portraits.valid_config(old[ROUTES]) and portrait_pack.validate_override(
+                    self.game, *(old[k] for k in portrait_pack.PATHS))):
+                raise ValueError('The Scout Portraits files are incomplete or changed. '
+                                 'Studio will leave them untouched. Check START HERE.txt.')
+        new = {}
+        if self.auto_portraits and self.looks:
+            portrait_pack.check_conflicts(self.game)
+            mapping, config, self.skipped = portraits.plan(self.game, self.save, self.people, self.looks)
+            if mapping:
+                if not portraits.valid_config(config) or len(set(mapping.values())) != len(mapping):
+                    raise ValueError('Invalid portrait layout. No changes were made.')
+                icons = {}
+                for n,(serial, texture) in enumerate(mapping.items(), 1):
+                    scout = self.by_id[serial]
+                    if progress:
+                        progress(f'Portrait {n} of {len(mapping)}  ·  {self.display_name(scout)}')
+                    icons[texture] = self.preview(scout)
+                    warnings = self.preview_warnings(scout)
+                    if warnings:
+                        self.portrait_warnings[serial] = warnings
+                if progress:
+                    progress('Checking the local portrait files…')
+                new = portrait_pack.build(self.game, icons)
+                new[ROUTES] = config
+        # Publish the pairing last, after both assets, and remove it first.
+        for path in ((*portrait_pack.PATHS, ROUTES) if new else PORTRAIT_PATHS):
+            if old[path] != new.get(path):
+                changes[path] = (old[path], new.get(path))
+
+    def alias(self, scout):
+        value = self.names.get(profiles.key(scout))
+        return value[1:] if value and value[0] == scout['visual'] else None
+
+    def name_parts(self, scout):
+        return self.alias(scout) or scout['name_parts']
+
+    def display_name(self, scout):
+        return ' '.join(filter(None, self.name_parts(scout)))
+
+    @staticmethod
+    def _check_serial(records, scout):
+        identity = profiles.key(scout)
+        for key, value in records.items():
+            if key[0] == scout['serial'] and (key != identity or value[0] != scout['visual']):
+                raise ValueError('A different recruit used this ID. Review unmatched entries first.')
+
+    def rename(self, serial, given, family=''):
+        r = self.by_id[serial]
+        parts = aliases.clean(given, family)
+        if parts == r['name_parts']:
+            return self.reset_name(serial)
+        self._check_serial(self.names, r)
+        updated = self.names.copy()
+        updated[profiles.key(r)] = (r['visual'], *parts)
+        self.remember(self.looks, updated)
+
+    def reset_name(self, serial):
+        r = self.by_id[serial]
+        if self.alias(r):
+            updated = self.names.copy()
+            del updated[profiles.key(r)]
+            self.remember(self.looks, updated)
+
+    def _stale(self, records):
+        stale = set()
+        for key, value in records.items():
+            r = self.by_id.get(key[0])
+            if not r or profiles.key(r) != key or r['visual'] != value[0]:
+                stale.add(key)
+        return stale
+
+    def unmatched(self):
+        return self._stale(self.looks) | self._stale(self.names)
+
+    def remember(self, updated, names=None, mirrors=None):
+        if names is None:
+            names = self.names
+        mirrors = mirror.matching(self.mirrors if mirrors is None else mirrors, updated)
+        if updated == self.looks and names == self.names and mirrors == self.mirrors:
+            return
+        profiles.encode(updated)
+        aliases.encode(names)
+        mirror.encode(mirrors)
+        self.undo.append((self.looks, self.names, self.mirrors))
+        self.looks, self.names, self.mirrors = updated, names, mirrors
+
+    def undo_last(self):
+        if self.undo:
+            self.looks, self.names, self.mirrors = self.undo.pop()
 
     def assign(self, serials, slot):
         if slot not in self.slots:
@@ -197,55 +358,77 @@ class Project:
         for serial in serials:
             r = self.by_id[serial]
             key = profiles.key(r)
-            if any(k[0] == serial and k != key for k in updated):
-                raise ValueError('A different recruit used this serial. Review unmatched copies first.')
+            self._check_serial(updated, r)
             updated[key] = (r['visual'], slot, self.slots[slot])
         self.remember(updated)
 
     def remove(self, serials):
         updated = self.looks.copy()
         for serial in serials:
-            updated.pop(profiles.key(self.by_id[serial]), None)
+            r = self.by_id[serial]
+            if self.assigned(r):
+                updated.pop(profiles.key(r), None)
         self.remember(updated)
 
     def remove_unmatched(self):
-        stale = self.unmatched()
-        self.remember({k:v for k,v in self.looks.items() if k not in stale})
+        stale = self._stale(self.looks)
+        stale_names = self._stale(self.names)
+        self.remember({k:v for k,v in self.looks.items() if k not in stale},
+                      {k:v for k,v in self.names.items() if k not in stale_names})
 
     def restore(self, source):
-        data = profiles.decode(Path(source).read_bytes())
-        self.remember(data)
+        blob = Path(source).read_bytes()
+        if blob.startswith(aliases.MAGIC):
+            self.remember(self.looks, aliases.decode(blob))
+        elif blob.startswith(mirror.MAGIC):
+            saved = mirror.decode(blob)
+            if mirror.matching(saved, self.looks) != saved:
+                raise ValueError('Restore the matching scout appearances before restoring portrait settings.')
+            self.remember(self.looks, mirrors=saved)
+        else:
+            self.remember(profiles.decode(blob))
 
-    def plan(self, install_cap):
+    def plan(self, install_cap, progress=None):
         verify_game(self.game)
         if self.save_stamp() != self.stamp:
             raise ValueError('The selected save changed. Reload it before applying.')
         changes = {}
         # A cap-only install remains independent of the loader. Applying an
         # update alone also works if all custom looks were previously cleared.
-        if self.looks or not install_cap:
+        active = bool(self.looks or self.names)
+        if active or self.dirty or not install_cap:
             current = read(self.game / PLUGIN)
             status = _plugin_status(current)
-            if self.looks or status == 'outdated':
+            if active or status == 'outdated':
                 problem = loader_problem(self.game)
                 if problem:
                     raise ValueError(problem)
                 if (self.game / 'plugins/AnzuPreset.dll').exists():
                     raise ValueError('The older single-scout appearance plug-in is active. Move AnzuPreset.dll outside plugins first.')
+            if (active or self.dirty) and status == 'unknown':
+                raise ValueError('A different ScoutLooks.dll is already installed. No changes were made.')
+            if active or status == 'outdated':
                 dll = BINARY.read_bytes()
                 if sha(dll) != PLUGIN_HASH:
                     raise ValueError('The ScoutLooks plug-in differs from the release. Extract a fresh copy.')
-                if status == 'unknown':
-                    raise ValueError('A different ScoutLooks.dll is already installed. No changes were made.')
                 if current != dll:
                     changes[PLUGIN] = (current, dll)
-        if self.looks or self.before is not None or PLUGIN in changes:
-            if read(self.game / CONFIG) != self.before:
+        if active or self.dirty or PLUGIN in changes:
+            if read(self.game / CONFIG) != self.before or read(self.game / NAMES) != self.before_names:
                 raise ValueError('Another session changed the assignments. Reload first.')
+            if read(self.game / MIRRORS) != self.before_mirrors:
+                raise ValueError('Another session changed the portrait settings. Reload first.')
+        if self.mirrors != self.initial_mirrors:
+            new = mirror.encode(self.mirrors) if self.mirrors else None
+            changes[MIRRORS] = (self.before_mirrors, new)
         if self.looks or self.before is not None:
             encoded = profiles.encode(self.looks)
             if encoded != self.before:
                 changes[CONFIG] = (self.before, encoded)
+        if self.names or self.before_names is not None:
+            encoded = aliases.encode(self.names)
+            if encoded != self.before_names:
+                changes[NAMES] = (self.before_names, encoded)
         if install_cap:
             if self.loader_cap or cap99.has_loader_cap(self.game):
                 raise ValueError('A file mod already targets the recruitment table. Keep one cap mod only.')
@@ -256,15 +439,27 @@ class Project:
                 if sha(archive) != CAP_HASH:
                     raise ValueError('Unexpected recruitment archive')
                 changes[CAP] = (None, archive)
+        self._plan_portraits(changes, progress)
         return changes
 
     def install(self, changes):
         if changes and changes != self.plan(CAP in changes):
             raise ValueError('The installation or assignments changed. Review the mod again.')
         result = write_mod(self.game, changes)
+        for path in PORTRAIT_PATHS:
+            if path in changes:
+                self.before_portraits[path] = changes[path][1]
+        self.initial_auto = self.auto_portraits = self.before_portraits[ROUTES] is not None
         if CONFIG in changes:
             self.before = changes[CONFIG][1]
             self.initial = self.looks.copy()
+        if NAMES in changes:
+            self.before_names = changes[NAMES][1]
+            self.initial_names = self.names.copy()
+        if MIRRORS in changes:
+            self.before_mirrors = changes[MIRRORS][1]
+            self.initial_mirrors = self.mirrors.copy()
+        if CONFIG in changes or NAMES in changes or MIRRORS in changes:
             self.undo.clear()
         if CAP in changes:
             self.cap = changes[CAP][1]

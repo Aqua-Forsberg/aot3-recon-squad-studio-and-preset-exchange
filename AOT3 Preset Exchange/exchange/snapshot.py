@@ -1,7 +1,6 @@
-"""Read a saved AOT3 look into a self-contained, pointer-free renderer record.
+"""Convert creator settings into the appearance record used by ScoutLooks.
 
-Keep decode_aot3_save.py beside this module. Slot 0 is the active player
-and is never exported.
+Slot 0 contains the active player. Slots 1 through 10 hold saved presets.
 """
 import math
 import struct

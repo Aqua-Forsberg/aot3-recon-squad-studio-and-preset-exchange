@@ -1,18 +1,223 @@
-"""Recon Squad Studio for AOT3. Standard Windows Python with Tk."""
-import os
+"""Recon Squad Studio for AOT3. Portraits use the full Mod Loader runtime."""
 from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 from tkinter import font
 import locations
 import studio
+import aliases
 
 BG, PANEL, INK, SOFT, ACCENT, LINE = '#101b26','#1a2a3a','#f0f5f8','#b1c6d6','#78e0c1','#33485c'
 TITLE = 'Recon Squad Studio'
+PORTRAIT_RUNTIME = ('Portraits need NumPy and Pillow. Open Studio with the launcher beside '
+                    'the full AOT3 Mod Loader installation, including its Python runtime.')
+
+
+def show_dialog(parent, dialog, first_focus):
+    dialog.update_idletasks()
+    x = parent.winfo_rootx() + (parent.winfo_width() - dialog.winfo_reqwidth()) // 2
+    y = parent.winfo_rooty() + (parent.winfo_height() - dialog.winfo_reqheight()) // 2
+    dialog.geometry(f'+{max(0, x)}+{max(0, y)}')
+    dialog.deiconify()
+    dialog.grab_set()
+    first_focus.focus_set()
+    parent.wait_window(dialog)
+
+
+def portrait_dialog(parent, project, scout, rgba):
+    """Try both camera angles without changing the scout until Stage portrait."""
+    from PIL import Image, ImageTk
+    from portrait_pack import _encode
+    serial, name = scout['serial'], project.display_name(scout)
+    chosen = None
+    alternate = tk.BooleanVar(master=parent, value=project.other_side(scout))
+    def images(data):
+        source = Image.frombytes('RGBA', (256, 256), data)
+        # Match the actual game texture compression before displaying HUD size.
+        encoded = Image.frombytes('RGBA', (256, 256), _encode(data), 'bcn', (3, 'BC3'))
+        small = encoded.resize((80, 80), Image.Resampling.LANCZOS)
+        return [ImageTk.PhotoImage(image=im, master=parent) for im in (source, small)]
+    photos = images(rgba)
+    dialog = tk.Toplevel(parent)
+    dialog.withdraw()
+    dialog.transient(parent)
+    dialog.title('Portrait preview')
+    dialog.configure(background=BG)
+    dialog.resizable(False, False)
+    body = ttk.Frame(dialog, padding=(20, 16))
+    body.pack(fill='both', expand=True)
+    ttk.Label(body, text=f'SCOUT #{serial}   /   PORTRAIT PREVIEW', style='Tag.TLabel').pack(anchor='w')
+    ttk.Label(body, text=name, style='Name.TLabel', wraplength=400).pack(anchor='w', pady=(3, 10))
+    panels = ttk.Frame(body)
+    panels.pack(fill='x')
+    labels = []
+    for i, label in enumerate(('Full size  ·  256 px', 'Minimap  ·  80 px')):
+        holder = ttk.Frame(panels)
+        holder.pack(side='left', padx=(0 if not i else 18, 0), expand=True)
+        picture = tk.Label(holder, image=photos[i], bg=PANEL, bd=0, padx=0, pady=0)
+        picture.pack()
+        labels.append(picture)
+        ttk.Label(holder, text=label, style='Soft.TLabel').pack(pady=(5, 0))
+    def show_notes():
+        notes = project.preview_warnings(scout, other_side=alternate.get())
+        if notes:
+            notice.configure(text=' '.join(notes), foreground='#ffd18b')
+        else:
+            notice.configure(text='The scout keeps facing the same way. Lighting and expressions may differ in game.',
+                             foreground=SOFT)
+
+    def switch():
+        dialog.configure(cursor='watch')
+        notice.configure(text='Rendering the other side…', foreground=SOFT)
+        dialog.update_idletasks()
+        try:
+            data = project.preview(scout, other_side=alternate.get())
+            photos[:] = images(data)
+            for label, photo in zip(labels, photos):
+                label.configure(image=photo)
+        except Exception as error:
+            alternate.set(not alternate.get())
+            messagebox.showerror(TITLE, str(error), parent=dialog)
+        finally:
+            dialog.configure(cursor='')
+            show_notes()
+
+    def stage():
+        nonlocal chosen
+        chosen = alternate.get()
+        dialog.destroy()
+
+    toggle = ttk.Checkbutton(body, text='Show other side', variable=alternate, command=switch)
+    toggle.pack(anchor='w', pady=(12, 4))
+    notice = ttk.Label(body, style='Soft.TLabel', wraplength=395)
+    notice.pack(anchor='w', fill='x', pady=(0, 8))
+    show_notes()
+    ttk.Label(body, wraplength=395,
+              text='To use these portraits, choose Automatic portraits and then Apply mod with AOT3 closed.').pack(
+                       anchor='w', fill='x', pady=(0, 12))
+    buttons = ttk.Frame(body)
+    buttons.pack(anchor='e')
+    ttk.Button(buttons, text='Cancel', command=dialog.destroy).pack(side='left')
+    ttk.Button(buttons, text='Stage portrait', style='Apply.TButton', command=stage).pack(side='left', padx=(6, 0))
+    dialog.bind('<Escape>', lambda _: dialog.destroy())
+    dialog.bind('<Return>', lambda _: stage())
+    show_dialog(parent, dialog, toggle)
+    return chosen
+
+
+def review(parent, text, *, confirm):
+    """Keep long lists of per-scout fallback reasons and changed files readable."""
+    title = 'Apply mod files' if confirm else 'Portraits'
+    if len(text) < 880 and text.count('\n') <= 16:
+        if confirm:
+            return messagebox.askokcancel(title, text, parent=parent)
+        return messagebox.showwarning(title, text, parent=parent)
+    approved = False
+    dialog = tk.Toplevel(parent)
+    dialog.withdraw()
+    dialog.transient(parent)
+    dialog.title(title)
+    dialog.configure(background=BG)
+    body = ttk.Frame(dialog, padding=16)
+    body.pack(fill='both', expand=True)
+    body.columnconfigure(0, weight=1)
+    body.rowconfigure(0, weight=1)
+    view = tk.Text(body, height=18, width=70, wrap='word', bg=PANEL, fg=INK,
+                   font='TkDefaultFont', padx=10, pady=10, bd=0, highlightthickness=0)
+    view.grid(row=0, column=0, sticky='nsew')
+    scroll = ttk.Scrollbar(body, orient='vertical', command=view.yview)
+    scroll.grid(row=0, column=1, sticky='ns')
+    view.configure(yscrollcommand=scroll.set)
+    view.insert('1.0', text)
+    view.configure(state='disabled')
+
+    def approve():
+        nonlocal approved
+        approved = True
+        dialog.destroy()
+
+    buttons = ttk.Frame(body)
+    buttons.grid(row=1, column=0, columnspan=2, sticky='e', pady=(12, 0))
+    close = ttk.Button(buttons, text='Cancel' if confirm else 'Close', command=dialog.destroy)
+    close.pack(side='left')
+    if confirm:
+        ttk.Button(buttons, text='Apply mod', style='Apply.TButton', command=approve).pack(side='left', padx=(6, 0))
+    dialog.bind('<Escape>', lambda _: dialog.destroy())
+    show_dialog(parent, dialog, close)
+    return approved
+
+
+def rename_dialog(parent, scout, current):
+    """Return edited name parts, an empty tuple to reset, or None to cancel."""
+    result = None
+    dialog = tk.Toplevel(parent)
+    dialog.withdraw()
+    dialog.transient(parent)
+    dialog.title('Rename scout')
+    dialog.resizable(False, False)
+    dialog.configure(background=BG)
+    body = ttk.Frame(dialog, padding=(20, 18))
+    body.pack(fill='both', expand=True)
+    ttk.Label(body, text=f"SCOUT #{scout['serial']}   /   ORIGINAL NAME", style='Tag.TLabel').pack(anchor='w')
+    ttk.Label(body, text=scout['name'], style='Name.TLabel', wraplength=400).pack(anchor='w', pady=(3, 10))
+    given, family = (tk.StringVar(dialog, s) for s in (current or scout['name_parts']))
+    fields = []
+    for label, variable in (('First name', given), ('Last name (optional)', family)):
+        ttk.Label(body, text=label).pack(anchor='w')
+        entry = ttk.Entry(body, textvariable=variable, width=40)
+        entry.pack(fill='x', pady=(4, 9))
+        fields.append(entry)
+    hint = ttk.Label(body, style='Soft.TLabel', wraplength=400)
+    hint.pack(anchor='w', fill='x')
+    ttk.Label(body, style='Soft.TLabel', wraplength=400,
+              text='Choose Apply mod in Studio to use this name. Some screens may still show the original name.').pack(
+                  anchor='w', fill='x', pady=(5, 14))
+
+    def finish(value):
+        nonlocal result
+        result = value
+        dialog.destroy()
+
+    def validate(*_):
+        try:
+            parts = aliases.clean(given.get(), family.get())
+        except ValueError as exc:
+            hint.configure(text=str(exc), foreground='#ffd18b')
+            stage.state(['disabled'])
+            return None
+        hint.configure(text=f'Up to {aliases.MAX_CHARS} characters per field. Short names fit best.', foreground=SOFT)
+        stage.state(['!disabled'])
+        return parts
+
+    def submit(*_):
+        parts = validate()
+        if parts:
+            finish(parts)
+
+    actions = ttk.Frame(body)
+    actions.pack(fill='x')
+    reset = ttk.Button(actions, text='Original name', command=lambda: finish(()))
+    reset.pack(side='left')
+    if not current:
+        reset.state(['disabled'])
+    stage = ttk.Button(actions, text='Stage name', style='Apply.TButton', command=submit)
+    stage.pack(side='right')
+    ttk.Button(actions, text='Cancel', command=dialog.destroy).pack(side='right', padx=6)
+    for variable in (given, family):
+        variable.trace_add('write', validate)
+    validate()
+    dialog.bind('<Escape>', lambda _: dialog.destroy())
+    for entry in fields:
+        entry.bind('<Return>', submit)
+    fields[0].selection_range(0, 'end')
+    show_dialog(parent, dialog, fields[0])
+    return result
+
+
 class Editor:
     def __init__(self, win):
         self.win, self.project = win, None
-        win.title(TITLE + '   /   AOT3   •   1.0')
+        win.title(TITLE + '   /   AOT3   •   1.3.1')
         win.configure(background=BG)
         win.protocol('WM_DELETE_WINDOW',self.exit)
         win.minsize(890,600)
@@ -92,7 +297,7 @@ class Editor:
         ttk.Checkbutton(search,text='Custom only',variable=self.filter,command=self.populate).pack(side='left',padx=(10,0))
         left=ttk.Frame(mid)
         left.grid(row=1,column=0,sticky='nsew')
-        self.table=ttk.Treeview(left,columns=('number','who','look'),show='headings',selectmode='extended',height=10)
+        self.table=ttk.Treeview(left,columns=('number','who','look'),show='headings',selectmode='extended',height=7)
         bar=ttk.Scrollbar(left,orient='vertical',command=self.table.yview)
         self.table.configure(yscrollcommand=bar.set)
         bar.pack(side='right',fill='y')
@@ -103,6 +308,7 @@ class Editor:
             self.table.heading(col,text=title,anchor='w')
             self.table.column(col,width=w,anchor='w',stretch=(col!='number'))
         self.table.bind('<<TreeviewSelect>>',self.focus)
+        self.table.bind('<F2>',self.rename)
         self.search.trace_add('write',lambda *_:self.populate())
         side=ttk.Frame(mid)
         side.grid(row=0,column=1,rowspan=2,sticky='nsew',padx=(20,0))
@@ -114,30 +320,45 @@ class Editor:
             return w
         label(0,'SELECTED SCOUT','Tag.TLabel')
         label(1,self.selected,'Name.TLabel')
-        label(2,self.current,'Soft.TLabel',15)
-        label(3,'COPY A SAVED LOOK','Tag.TLabel')
+        label(2,self.current,'Soft.TLabel',6)
+        self.scout_actions=ttk.Frame(side)
+        self.scout_actions.grid(row=3,column=0,sticky='ew',pady=(0,8))
+        self.rename_btn=ttk.Button(self.scout_actions,text='Rename…',command=self.rename)
+        self.rename_btn.pack(side='left',fill='x',expand=True)
+        self.preview_btn=ttk.Button(self.scout_actions,text='Preview portrait…',command=self.preview)
+        self.preview_btn.pack(side='left',fill='x',expand=True,padx=(6,0))
+        label(4,'COPY A SAVED LOOK','Tag.TLabel')
         self.slot=ttk.Combobox(side,state='readonly',width=37)
-        self.slot.grid(row=4,column=0,sticky='ew',pady=(0,6))
-        self.look_hint=label(5,'','Soft.TLabel',9)
+        self.slot.grid(row=5,column=0,sticky='ew',pady=(0,6))
+        self.look_hint=label(6,'','Soft.TLabel',9)
         self.assign_btn=ttk.Button(side,text='Assign copy',command=self.assign)
-        self.assign_btn.grid(row=6,column=0,sticky='ew')
+        self.assign_btn.grid(row=7,column=0,sticky='ew')
         row=ttk.Frame(side)
-        row.grid(row=7,column=0,sticky='ew',pady=(6,10))
+        row.grid(row=8,column=0,sticky='ew',pady=(6,10))
         self.clear_btn=ttk.Button(row,text='Original look',command=self.remove)
         self.clear_btn.pack(side='left',fill='x',expand=True)
         self.undo_btn=ttk.Button(row,text='Undo',command=self.undo)
         self.undo_btn.pack(side='left',fill='x',expand=True,padx=(6,0))
-        self.cap_btn=ttk.Checkbutton(side,text='Install Recon Squad 99',variable=self.cap)
-        self.cap_btn.grid(row=8,column=0,sticky='w',pady=(4,4))
-        label(9,self.capstatus,'Soft.TLabel',5)
-        self.stale=ttk.Button(side,textvariable=self.unmatched,command=self.drop_stale)
-        self.stale.grid(row=10,column=0,sticky='ew',pady=(3,0))
-        self.stale.grid_remove()
+        portrait_options=ttk.Frame(mid)
+        portrait_options.grid(row=2,column=0,sticky='new',pady=(6,0))
+        ttk.Label(portrait_options,text='In-game portraits',style='Soft.TLabel').pack(side='left',padx=(0,8))
+        self.portraits_btn=ttk.Combobox(portrait_options,state='readonly',width=28,
+           values=('Original portraits','Automatic portraits'))
+        self.portraits_btn.current(0)
+        self.portraits_btn.pack(side='left',fill='x',expand=True)
+        self.portraits_btn.bind('<<ComboboxSelected>>',self.toggle_portraits)
+        cap_options=ttk.Frame(mid)
+        cap_options.grid(row=2,column=1,sticky='new',padx=(20,0),pady=(6,0))
+        self.cap_btn=ttk.Checkbutton(cap_options,text='Install Recon Squad 99',variable=self.cap)
+        self.cap_btn.pack(anchor='w')
+        ttk.Label(cap_options,textvariable=self.capstatus,style='Soft.TLabel',
+                  wraplength=329).pack(anchor='w',pady=(3,0))
+        self.stale=ttk.Button(left,textvariable=self.unmatched,command=self.drop_stale)
         foot=ttk.Frame(f)
-        foot.grid(row=3,column=0,sticky='ew',pady=(15,0))
+        foot.grid(row=3,column=0,sticky='ew',pady=(10,0))
         foot.columnconfigure(0,weight=1)
         ttk.Label(foot,textvariable=self.message,style='Soft.TLabel',wraplength=475).grid(row=0,column=0,sticky='w')
-        self.back=ttk.Button(foot,text='Restore copy…',command=self.restore)
+        self.back=ttk.Button(foot,text='Restore backup…',command=self.restore)
         self.back.grid(row=0,column=1,padx=(8,6))
         self.commit=ttk.Button(foot,text='Apply mod',style='Apply.TButton',command=self.apply)
         self.commit.grid(row=0,column=2)
@@ -145,7 +366,13 @@ class Editor:
         if games and saves:win.after_idle(self.load)
 
     def report(self,err):
+        if isinstance(err,ImportError) and (err.name or '').split('.')[0] in ('PIL','numpy'):
+            err=PORTRAIT_RUNTIME
         messagebox.showerror(TITLE,str(err),parent=self.win)
+
+    def progress(self,text):
+        self.message.set(text)
+        self.win.update_idletasks()
 
     def browse(self,var):
         folder=filedialog.askdirectory(parent=self.win,initialdir=var.get() or None)
@@ -153,7 +380,8 @@ class Editor:
 
     def discard(self):
         p=self.project
-        return not p or p.looks==p.initial or messagebox.askyesno(TITLE,'Discard unapplied appearance changes?',parent=self.win)
+        return (not p or not (p.dirty or self.cap.get()) or
+                messagebox.askyesno(TITLE,'Discard unapplied changes?',parent=self.win))
 
     def show_loader_status(self):
         missing=studio.missing_loader_parts(self.project.game)
@@ -161,8 +389,7 @@ class Editor:
             self.look_hint.configure(text='Mod Loader setup needed. Studio cannot find '+
                 ' and '.join(missing)+' beside AOT3.exe.',foreground='#ffd18b')
         else:
-            self.look_hint.configure(text='Each scout keeps a copy when you reuse the slot. '
-                'Voices and stats stay with the scout.',foreground=SOFT)
+            self.look_hint.configure(text='Each scout keeps a copy when you reuse the slot.',foreground=SOFT)
 
     def exit(self):
         if self.discard():self.win.destroy()
@@ -175,27 +402,30 @@ class Editor:
             self.project=p
             self.game.set(str(p.game))
             self.save.set(str(p.save))
-            self.slot.configure(values=[f'Slot {n}   /   {studio.slot_summary(data)}' for n,data in p.slots.items()])
-            self.slot.set('')
-            if p.slots:self.slot.current(0)
+            self.load_slots(p)
             self.search.set('')
             self.filter.set(False)
             self.cap.set(False)
             self.cap_btn.state(['disabled'] if p.loader_cap or p.cap is not None else ['!disabled'])
             if p.loader_cap:
                 text='A file mod already controls the recruitment cap.'
-            elif p.cap is None:text='Raises total recruitment from 50 to 99. Mission party size stays the same.'
+            elif p.cap is None:text='Raises the roster cap from 50 to 99. Party size stays the same.'
             elif studio.sha(p.cap)==studio.CAP_HASH:text='Recon Squad 99 is installed.'
             else:text='Another recruitment archive is present. It will be left alone.'
             self.capstatus.set(text)
             self.show_loader_status()
-            if p.looks and studio.plugin_status(p.game)=='outdated':
-                self.message.set('Click Apply mod to update the scout appearance plug-in. Your copies will be kept.')
+            if (p.looks or p.names) and studio.plugin_status(p.game)=='outdated':
+                self.message.set('Choose Apply mod to update ScoutLooks. Your existing assignments will be kept.')
             else:
-                self.message.set('Select one or more scouts. Apply mod writes only mod files.' if p.slots else
-                                 'Save a look in a numbered slot in the game, then load the roster again.')
+                self.message.set('Choose a scout to rename it or select several to assign one look.' if p.slots else
+                                 'You can rename scouts now. Save a look in a numbered slot to change their appearance.')
             self.refresh()
         except Exception as e:self.report(e)
+
+    def load_slots(self,p):
+        self.slot.configure(values=[f'Slot {n}   /   {studio.slot_summary(data)}' for n,data in p.slots.items()])
+        self.slot.set('')
+        if p.slots:self.slot.current(0)
 
     def populate(self):
         p=self.project
@@ -206,11 +436,16 @@ class Editor:
         term=self.search.get().strip().casefold()
         for r in p.people:
             saved=p.assigned(r)
-            if term not in r['label'].casefold() or (self.filter.get() and not saved):continue
+            name=p.display_name(r)
+            custom=saved or p.alias(r)
+            if self.filter.get() and not custom:continue
+            if term not in r['label'].casefold() and term not in name.casefold():continue
             label=f'Slot {saved[1]} copy  ·  Hair {saved[2][0x8f9]}' if saved else 'Original'
-            tags=['accent'] if saved else []
+            if saved and p.other_side(r):
+                label=f'Slot {saved[1]} copy  ·  Other side'
+            tags=['accent'] if custom else []
             if r['slot']%2:tags.append('alt')
-            self.table.insert('', 'end', iid=str(r['serial']), values=(r['serial'],r['name'],label),tags=tags)
+            self.table.insert('', 'end', iid=str(r['serial']), values=(r['serial'],name,label),tags=tags)
         self.table.selection_set([s for s in old if self.table.exists(s)])
         self.table.yview_moveto(pos)
         self.focus()
@@ -218,6 +453,9 @@ class Editor:
     def focus(self,*_):
         ids=self.table.selection()
         p=self.project
+        self.rename_btn.state(['!disabled'] if p and len(ids)==1 else ['disabled'])
+        can_preview=p and len(ids)==1 and p.assigned(p.by_id[int(ids[0])])
+        self.preview_btn.state(['!disabled'] if can_preview else ['disabled'])
         self.assign_btn.state(['!disabled'] if ids and p and p.slots else ['disabled'])
         self.clear_btn.state(['!disabled'] if ids and p and any(p.assigned(p.by_id[int(i)]) for i in ids) else ['disabled'])
         if not ids or not p:
@@ -228,22 +466,28 @@ class Editor:
             self.current.set('Changes apply to the entire selection.')
         else:
             r=p.by_id[int(ids[0])]
-            self.selected.set(r['name'])
+            self.selected.set(p.display_name(r))
             saved=p.assigned(r)
-            self.current.set(studio.slot_summary(saved[2]) if saved else 'Original appearance')
+            original=f"Original name  ·  {r['name']}\n" if p.alias(r) else ''
+            self.current.set(original+(studio.slot_summary(saved[2]) if saved else 'Original appearance'))
 
     def refresh(self):
         p=self.project
         self.undo_btn.state(['!disabled'] if p and p.undo else ['disabled'])
+        self.portraits_btn.state(['disabled'])
         for btn in (self.back,self.commit):btn.state(['!disabled'] if p else ['disabled'])
         self.focus()
         if not p:return
         n=len(p.unmatched())
-        self.stats.set(f'{len(p.people)} scouts     /     {len(p.looks)-n} custom     /     {len(p.slots)} saved looks')
+        looks=sum(bool(p.assigned(r)) for r in p.people)
+        names=sum(bool(p.alias(r)) for r in p.people)
+        self.portraits_btn.current(1 if p.auto_portraits else 0)
+        if p.auto_portraits or looks:self.portraits_btn.state(['!disabled'])
+        self.stats.set(f'{len(p.people)} scouts    /    {names} renamed    /    {looks} custom looks    /    {len(p.slots)} presets')
         if n:
-            self.unmatched.set(f'Review {n} unmatched copies…')
-            self.stale.grid()
-        else:self.stale.grid_remove()
+            self.unmatched.set(f'Review {n} unmatched entries…')
+            self.stale.pack(before=self.table,side='bottom',fill='x',pady=(6,0))
+        else:self.stale.pack_forget()
         self.populate()
 
     def change(self,action):
@@ -251,8 +495,52 @@ class Editor:
         try:
             action()
             self.refresh()
-            self.message.set('Changes staged. Choose Apply mod when ready.' if self.project.looks!=self.project.initial else 'Matches installed appearances.')
+            self.message.set('Changes staged. Choose Apply mod when ready.'
+                             if self.project.dirty or self.cap.get() else 'Matches installed settings.')
         except Exception as e:self.report(e)
+
+    def toggle_portraits(self,*_):
+        p=self.project
+        if p is None:return
+        p.auto_portraits=self.portraits_btn.current()==1
+        if p.auto_portraits:
+            self.message.set('Choose Apply mod to render portraits for scouts with a copied look.')
+        else:
+            self.message.set('Choose Apply mod to use the original portraits.')
+
+    def preview(self):
+        ids=self.table.selection()
+        p=self.project
+        if not p or len(ids)!=1:return
+        scout=p.by_id[int(ids[0])]
+        if not p.assigned(scout):return
+        name=p.display_name(scout)
+        previous=self.message.get()
+        try:
+            self.win.configure(cursor='watch')
+            self.progress(f'Generating a preview for {name}…')
+            rgba=p.preview(scout)
+            self.win.configure(cursor='')
+            self.progress(previous)
+            chosen=portrait_dialog(self.win,p,scout,rgba)
+            if chosen is not None and chosen!=p.other_side(scout):
+                self.change(lambda:p.set_other_side(scout['serial'],chosen))
+                if not p.auto_portraits:
+                    self.message.set('Choose Automatic portraits and Apply mod to use this angle in game.')
+        except Exception as e:
+            self.win.configure(cursor='')
+            self.message.set(previous)
+            self.report(e)
+
+    def rename(self,*_):
+        ids=self.table.selection()
+        p=self.project
+        if not p or len(ids)!=1:return
+        r=p.by_id[int(ids[0])]
+        parts=rename_dialog(self.win,r,p.alias(r))
+        if parts is None:return
+        if parts:self.change(lambda:p.rename(r['serial'],*parts))
+        else:self.change(lambda:p.reset_name(r['serial']))
 
     def assign(self):
         def do():
@@ -265,20 +553,21 @@ class Editor:
         self.change(lambda:self.project.remove([int(s) for s in self.table.selection()]))
 
     def undo(self):
-        def do():
-            if self.project.undo:self.project.looks=self.project.undo.pop()
-        self.change(do)
+        if self.project:self.change(self.project.undo_last)
 
     def drop_stale(self):
-        serials=', '.join(str(k[0]) for k in sorted(self.project.unmatched()))
+        serials=', '.join(map(str,sorted({k[0] for k in self.project.unmatched()})))
         if messagebox.askyesno(TITLE,'These scout IDs do not match this save.\n\n'+serials+
-                 '\n\nRemove their copies from the pending mod? If this is the wrong save, choose No and load the correct one.',parent=self.win):
+                 '\n\nRemove unmatched names and looks from the pending mod? If this is the wrong save, choose No and load the correct one.',parent=self.win):
             self.change(self.project.remove_unmatched)
 
     def restore(self):
         root=self.project.game/studio.CONFIG.parent/'backups'
-        path=filedialog.askopenfilename(parent=self.win,title='Choose a previous set of assignments',initialdir=str(root),
-                                       filetypes=[('Appearance backups','scouts.bin.bak'),('Scout profiles','*.bin')])
+        path=filedialog.askopenfilename(parent=self.win,title='Restore names, appearances or portrait settings',initialdir=str(root),
+                                       filetypes=[('Studio backups',('names.bin.bak','scouts.bin.bak','mirrors.bin.bak')),
+                                                  ('Names','names.bin.bak'),('Appearances','scouts.bin.bak'),
+                                                  ('Portrait settings','mirrors.bin.bak'),
+                                                  ('Studio files',('names.bin','scouts.bin','mirrors.bin'))])
         if path:self.change(lambda:self.project.restore(path))
 
     def apply(self):
@@ -289,27 +578,65 @@ class Editor:
                 raise ValueError('The selected folders changed. Load the roster before applying.')
             if locations.is_running():raise ValueError('Close AOT3 before applying. Your changes are still staged.')
             self.show_loader_status()
-            changes=p.plan(self.cap.get())
+            self.win.configure(cursor='watch')
+            self.progress('Preparing mod files…')
+            changes=p.plan(self.cap.get(),progress=self.progress)
+            self.win.configure(cursor='')
+            fallback=''
+            if p.skipped:
+                details=[]
+                for serial,reason in sorted(p.skipped.items()):
+                    who=f'#{serial}'
+                    if serial in p.by_id:who+='  '+p.display_name(p.by_id[serial])
+                    details.append(f'{who}  —  {reason}')
+                fallback='\n\nScouts keeping their original portraits\n'+'\n'.join(details)
+            if p.portrait_warnings:
+                details = [f"#{serial}  {p.display_name(p.by_id[serial])}  —  {' '.join(notes)}"
+                           for serial, notes in sorted(p.portrait_warnings.items())]
+                fallback+='\n\nPortrait details to review\n'+'\n'.join(details)
             if not changes:
-                self.message.set('No changes to apply.')
+                self.message.set('No changes to apply.'+(' Some scouts keep their original portraits.' if p.skipped else ''))
+                if fallback:review(self.win,'No changes to apply.'+fallback,confirm=False)
                 return
-            text=f'Apply to {p.game}\n\n'+'\n'.join(str(f) for f in changes)
+            text=f'Apply to {p.game}\n\nCustom names  ·  {len(p.names)}\nCustom looks  ·  {len(p.looks)}\nSave files stay unchanged.'
+            if p.unmatched():text+=f'\nUnmatched entries kept  ·  {len(p.unmatched())}'
+            if studio.MIRRORS in changes:
+                text+=f'\nPortraits set to show the other side  ·  {len(p.mirrors)}'
+                if not p.auto_portraits:
+                    text+='\nStudio will save the angles. Enable Automatic portraits to see them in game.'
+            if any(path in changes for path in studio.PORTRAIT_PATHS):
+                if studio.ROUTES in changes and changes[studio.ROUTES][1] is None:
+                    text+='\n\nStudio will remove its portrait file mod and restore the original portraits.'
+                else:
+                    text+=f'\n\nStudio will install {len(p.looks)-len(p.skipped)} automatically rendered portraits.'
+                    if len(p.looks)>11:
+                        text+=' Some slots may share art with another save or a future recruit. Reapply after roster changes.'
+            text+=fallback
             if studio.PLUGIN in changes and changes[studio.PLUGIN][0] is not None:
                 text+='\n\nStudio will back up the previous plug-in before updating it.'
             if studio.PLUGIN in changes:
                 text+=('\n\nSeparate face materials are experimental. Scouts with the same '
                        'base face as your player may still share the player’s skin texture.')
-            text+=f'\n\n{len(p.looks)} custom looks. Save files stay unchanged.'
-            if p.unmatched():text+=f'\n{len(p.unmatched())} unmatched copies will be kept.'
-            if not messagebox.askokcancel('Apply mod files',text,parent=self.win):return
+            text+='\n\nFiles to change\n'+'\n'.join(str(f) for f in changes)
+            if not review(self.win,text,confirm=True):
+                self.message.set('No files changed. Your edits are still staged.')
+                return
+            self.win.configure(cursor='watch')
+            self.progress('Applying mod files…')
             backup=p.install(changes)
             self.cap.set(False)
             if studio.CAP in changes:
                 self.capstatus.set('Recon Squad 99 is installed.')
                 self.cap_btn.state(['disabled'])
             self.refresh()
-            self.message.set('Mod applied. Start AOT3 to see the changes.'+(' Previous copies backed up.' if backup else ''))
-        except Exception as e:self.report(e)
+            self.message.set('Mod applied. Start AOT3 to see the changes.'+(' Previous copies backed up.' if backup else '')+
+                             (f' Original portraits kept  ·  {len(p.skipped)}' if p.skipped else ''))
+        except Exception as e:
+            self.win.configure(cursor='')
+            self.message.set('Could not apply the mod. Check the reported issue before retrying.')
+            self.report(e)
+        finally:
+            self.win.configure(cursor='')
 
 
 if __name__=='__main__':
