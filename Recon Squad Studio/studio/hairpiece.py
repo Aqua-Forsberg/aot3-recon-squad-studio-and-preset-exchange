@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image
 
 from decode_aot3_save import dec_archive
-from hair import alignment, _meshes
+from hair import HAIR_BASIS, _meshes
 from raster import VIEW, _sample
 
 
@@ -58,10 +58,7 @@ def _placement(p, game):
     rot = (np.array([[w,-n,0],[n,w,0],[0,0,1]])
            @ np.array([[v,0,m],[0,1,0],[-m,0,v]])
            @ np.array([[1,0,0],[0,u,-l],[0,l,u]]))
-    angle, side = alignment(style,getattr(p,"side",1))
-    co,si = np.cos(np.radians(angle)), np.sin(np.radians(angle))
-    align = np.array([[side*co,0,si],[0,1,0],[-side*si,0,co]])
-    head = align @ p.worlds[8,:3]
+    head = HAIR_BASIS @ p.worlds[8,:3]
     return head[:,:3] @ rot, head @ np.array([x,y,z,1.])
 
 

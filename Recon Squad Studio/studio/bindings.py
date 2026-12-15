@@ -20,7 +20,7 @@ def part_pose(data,chunks,worlds,part,points):
     if stride==36:
         weights=None
     else:
-        cnt={44:2,48:4,52:4,56:6,60:8,64:6,68:8}[stride]
+        cnt={44:2,48:4,52:4,56:6,60:8,64:6,68:8,72:8}[stride]
         weights=np.ndarray((n,cnt),'<f2',buffer=buf,offset=12,strides=(stride,2)).astype(float)
         if cnt==6 or stride in (44,52):
             weights=np.column_stack((weights,(1-weights.sum(1)).clip(0,1)))

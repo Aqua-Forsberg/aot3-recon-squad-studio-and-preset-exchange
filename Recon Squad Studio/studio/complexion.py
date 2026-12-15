@@ -49,13 +49,9 @@ class Complexion:
         self.nmh=read_map(fetch,0,variant,'nmh')
         self.rfr=read_map(fetch,2 if part==2 and variant else 0,min(variant,1),'rfr')
         self.positions=verts
-        self.mouth=p.mouth
-        self.sockets=[]
-        for upper,lower in p.lids.values():
-            center=(upper[0,0]+upper[-1,0])*.5
-            width=.59*abs(upper[0,0]-upper[-1,0])
-            height=(upper[2:6,1].mean()+lower[2:6,1].mean())*.5
-            self.sockets.append((center,height,max(.6,width)))
+        from cosmetics import Cosmetics
+        self.cosmetics=Cosmetics(fetch,p)
+        self.ink=p.color(113)*.21+[5,4,6]
         self.n=normals
         # Compute the tangent frame in the posed geometry for each UV island.
         a,b,c=verts.reshape(-1,3,3).transpose(1,0,2)
@@ -78,36 +74,32 @@ class Complexion:
         px=_sample(self.nmh[:,:,0],u,v)[:,None]/127.5-1
         py=_sample(self.nmh[:,:,1],u,v)[:,None]/127.5-1
         if detail is not None:
-            px+=detail[:,0:1]
-            py+=detail[:,1:2]
+            relief=1.+(1.-_dot(n,self.eye).clip(0,1))
+            px+=detail[:,0:1]*relief
+            py+=detail[:,1:2]*relief
+        # Fine relief shows more strongly when the surface turns away
+        # from the camera. Preserve the signed slope across both cheeks.
         n=_unit(n+1.25*(px*t+py*bitan))
         reflected=_sample(self.rfr[:,:,1],u,v)[:,None]/255.
         albedo=np.stack([_sample(self.alb[:,:,ix],u,v) for ix in range(3)],axis=1)
         albedo=(albedo/[206.,160.,132.]).clip(.13,1.26)
         pts=self.positions
         xyz=pts[i]*a+pts[j]*b+pts[k]*c
-        lips=self.mouth.material(xyz,n,albedo,self.alb)
         incidence=_dot(n,self.key)
         facing=np.clip(_dot(n,self.eye),0.,1.)
         # Warm, soft key and cool diffuse bounce. Preserve chroma in the
         # penumbra, with a tighter edge and a narrow highlight on the cheek.
         key=.5+.5*np.tanh(5.2*(incidence-.13))
-        lambert=.645+.30*incidence+.134*key
+        lambert=.50+.395*incidence+.105*key
         shadow=np.array([1.,.945,.937],'f') + key*[0,.055,.063]
         rim=(1-facing)**4 * np.clip(.45+.8*n[:,1:2],0,1)
         spec=np.maximum(0,_dot(n,self.half))**24
-        highlight=spec*np.clip(.61-reflected,0,.55)*65.
-        color=rgb*albedo*shadow*lambert
+        highlight=spec*np.clip(.61-reflected,0,.55)*42.
+        color=rgb*albedo**1.36*shadow*lambert
         color+=highlight*[1.,.94,.85]+rim*[21.,21.,23.]+[3.,2.,3.]
-        # The atlas includes baked dark bands for the unposed lid.
-        # Fade those at the socket so the posed rim shades it only once.
-        x,y,z=xyz.T
-        for cx,cy,width in self.sockets:
-            near=(np.abs(y-cy)<1.9)&(z>4.)&(np.abs(x-cx)<1.3*width)
-            if near.any():
-                d=np.square((x[near]-cx)/width)+np.square((y[near]-cy)/1.21)
-                falloff=np.clip((1.66-d)*1.6,0,1)*np.clip((z[near]-4.)/1.5,0,1)
-                color[near]+=np.maximum(0,rgb[near]*[.81,.73,.68]-color[near])*falloff[:,None]
+        # A soft shoulder preserves detail in the brightest skin swatches.
+        highlights=np.maximum(color-152.,0.)
+        color-=highlights*highlights/(highlights+164.)
         if self.neckline is not None:
             weight,target=self.neckline
             blend=weight[i]*a+weight[j]*b+weight[k]*c
@@ -117,6 +109,7 @@ class Complexion:
                 color[near]+=(matched-color[near])*blend[near]
         if detail is not None:
             color*=1.-np.clip(detail[:,2:3],0.,.35)
-        self.mouth.cosmetics.shade(color,xyz,u,v)
-        self.mouth.shade(color,lips)
+        self.cosmetics.shade(color,u,v)
+        liner=(v>.9)&(u<.21)&(xyz[:,1]>153.)
+        color[liner]=self.ink
         return color

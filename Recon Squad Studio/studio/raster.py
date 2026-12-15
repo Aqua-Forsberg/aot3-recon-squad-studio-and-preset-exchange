@@ -1,4 +1,4 @@
-"""Orthographic software renderer for the 256 px Studio portrait.
+"""Software renderer for the 256 px Studio portrait.
 
 All draw calls share a depth buffer. Larger values are nearer the camera.
 Horizontal scanlines limit the work for narrow or partly visible strands.
@@ -7,8 +7,12 @@ import numpy as np
 
 
 _LIMIT = 196608
-# One camera basis for the model, materials and inverse-projected details.
-CA,SA = np.cos(np.deg2rad(54.)),np.sin(np.deg2rad(54.))
+# Keep the recruit icon's perspective and turn enough toward the viewer
+# for a far eye to remain visible behind long bangs. Both sides share this yaw.
+_YAW = np.deg2rad(40.)
+CA, SA = np.cos(_YAW), np.sin(_YAW)
+_DISTANCE = 64.
+_FOCUS = 6.
 VIEW = np.array([-SA,0,CA],np.float32)
 
 
@@ -79,9 +83,10 @@ def _resize_axis(data):
 
 
 class Canvas:
-    def __init__(self, size=512, center=(0, 156), span=34, outline=False, *, other_side=False):
+    def __init__(self, size=512, center=(0, 156), span=34, outline=False, *, other_side=False, perspective=False):
         # Sample the opposite side in model space. Screen handedness stays
         # fixed so the icon still faces the same way on the HUD.
+        self.perspective = perspective
         self.side = -1 if other_side else 1
         self.view = VIEW * np.array([self.side,1,1],np.float32)
         self.size = int(size)
@@ -94,21 +99,43 @@ class Canvas:
         self.depth = np.full((self.size, self.size), -np.inf, np.float32)
         self.color = np.zeros((self.size, self.size, 3), np.uint8)
 
+    @classmethod
+    def scout(cls, size, strands, *, other_side=False):
+        """Keep the standard crop unless tall hair needs more headroom."""
+        center = (-.9, 153.55)
+        span = 256. / 7.
+        for xyz, *_ in strands:
+            # Fit the nearer of the two projections for each high strand.
+            # Computing both together keeps the scale identical across views.
+            x, y, z = xyz.T
+            near = CA*z + SA*np.abs(x)
+            if np.any(near >= _DISTANCE):
+                raise ValueError("Hair geometry crosses the portrait camera")
+            height = (y-center[1])*(_DISTANCE-_FOCUS)/(_DISTANCE-near)
+            span = max(span, float(height.max()) / .48)
+        return cls(size, center=center, span=span, other_side=other_side,
+                   perspective=True)
+
     def project(self, xyz):
         p = np.asarray(xyz, dtype=np.float64).reshape(-1, 3)
         x, y, z = p.T
         scale = self.size / self.span
         with np.errstate(invalid="ignore", over="ignore"):
+            depth = CA*z - SA*self.side*x
+            if self.perspective:
+                if np.any(depth >= _DISTANCE):
+                    raise ValueError("Geometry crosses the portrait camera")
+                scale = scale * (_DISTANCE-_FOCUS) / (_DISTANCE-depth)
             return np.stack(((CA*self.side*x + SA*z - self.center[0]) * scale + self.size/2,
                              (self.center[1] - y) * scale + self.size/2,
-                             CA*z - SA*self.side*x), axis=1)
+                             depth), axis=1)
 
     def draw(self, xyz, faces, colors, uv=None, opacity=None, bias=0., threshold=.5,
-             brightness=None, shader=None):
-        self.draw2d(self.project(xyz), faces, colors, uv, opacity, bias, threshold, brightness, shader)
+             brightness=None, shader=None, wrap_opacity=True):
+        self.draw2d(self.project(xyz), faces, colors, uv, opacity, bias, threshold, brightness, shader, wrap_opacity)
 
     def draw2d(self, projected_xyz, faces, colors, uv=None, opacity=None, bias=0., threshold=.5,
-               brightness=None, shader=None):
+               brightness=None, shader=None, wrap_opacity=True):
         """Draw triangles with optional H x W alpha and brightness (1 = unchanged)."""
         p = np.asarray(projected_xyz, np.float64).reshape(-1, 3)
         f = np.asarray(faces)
@@ -140,6 +167,8 @@ class Canvas:
         order = np.argsort(p[f, 1], axis=1)
         f = np.take_along_axis(f, order, axis=1)
         a, b, c = p[f].transpose(1, 2, 0)
+        if self.perspective:
+            inv_a, inv_b, inv_c = (1. / (_DISTANCE - vert[2]) for vert in (a, b, c))
         x, y = a[:2]
         bx, by = b[0] - x, b[1] - y
         cx, cy = c[0] - x, c[1] - y
@@ -167,6 +196,15 @@ class Canvas:
                 dy = sy[row] + .5 - y[idx]
                 wb = (dx * cy[idx] - dy * cx[idx]) / det[idx]
                 wc = (dy * bx[idx] - dx * by[idx]) / det[idx]
+                if self.perspective:
+                    # Correct the barycentric weights before interpolating
+                    # depth, colors and texture coordinates across a triangle.
+                    wa = (1 - wb - wc) * inv_a[idx]
+                    wb *= inv_b[idx]
+                    wc *= inv_c[idx]
+                    total = wa + wb + wc
+                    wb /= total
+                    wc /= total
                 z = (a[2, idx] + (b[2, idx]-a[2, idx])*wb
                      + (c[2, idx]-a[2, idx])*wc + bias).astype(np.float32)
                 keep = (z > depth[pixel]) & np.isfinite(z)
@@ -180,7 +218,17 @@ class Canvas:
                     u = uv[ia, 0]*wa + uv[ib, 0]*wb + uv[ic, 0]*wc
                     v = uv[ia, 1]*wa + uv[ib, 1]*wb + uv[ic, 1]*wc
                 if opacity is not None:
-                    solid = _sample(opacity, u, v) >= threshold
+                    alpha = _sample(opacity, u, v)
+                    if threshold is None:
+                        # Alpha-to-coverage for overlapping strands in a 3x3 sample grid.
+                        sample_y,sample_x = divmod(pixel,self.size)
+                        sample = ((sample_y%3)*3+sample_x%3)*5%9
+                        solid = alpha >= (sample+.5)/9.
+                    else:
+                        solid = alpha >= threshold
+                    if not wrap_opacity:
+                        # Eye decals shrink within a single UV tile.
+                        solid &= (u >= 0) & (u < 1) & (v >= 0) & (v < 1)
                     pixel, z = pixel[solid], z[solid]
                 # Surface visibility must be settled across this entire batch,
                 # including multiple intersections at the same pixel.

@@ -20,7 +20,6 @@ def _mask(data, part):
 
 class Pigment:
     def __init__(self,fetch,p):
-        from hair import _ANGLE
         self.layers=[]
         style=p.data[0x8f9]
         hair=style!=54 and p.data[0x90c]!=255
@@ -30,8 +29,7 @@ class Pigment:
         atlas=fetch(_RESOURCE)
         if hair and style<=55:
             mask=_mask(atlas,37+min(style,54))
-            if _ANGLE.get(style,(0,1))[1]<0:
-                mask=mask[:,::-1]
+            mask=mask[:,::-1]
             # Ear cut-outs, temples, and the forehead follow the UVs of
             # the posed skin. The atlas has a different vertical scale.
             self.layers.append((mask, p.color(84), .77, 1., 1.57, -.007))

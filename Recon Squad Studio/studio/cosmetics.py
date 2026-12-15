@@ -55,44 +55,29 @@ class Cosmetics:
         index=p.number(123)
         if 8<=index<=10 and p(125)>0:
             pigment=_map(data,index,2)
-            normal=_map(data,index,0)
-            self.lip=(pigment[:,:,1],normal[:,:,1],pigment[:,:,2])
+            self.lip=pigment[:,:,1]
 
-    def shade(self,rgb,xyz,u,v):
+    def shade(self,rgb,u,v):
         p=self.p
-        x,y,z=xyz.T
+        # Blend tinted diffuse layers in linear light. Mixing encoded
+        # channel values directly makes faint blush saturate at low weights.
+        def mix(where,tint,weight):
+            if not where.any():
+                return
+            lit=rgb[where].clip(0,255)
+            shade=(lit/p.color(81).clip(min=1)).clip(0,1.15)
+            w=weight[:,None].clip(0,1)
+            rgb[where]=((1-w)*lit**2.2+w*(tint*shade)**2.2)**(1/2.2)
         if self.eye is not None:
-            for sign,(upper,lower) in p.lids.items():
-                # Extreme eye shapes can double back in X at the tear
-                # duct. Use the ordered span of each lid, and blend
-                # the two halves of the mask through the opening.
-                inner,outer = sign*upper[[-1,0],0]
-                width=max(.25,outer-inner)
-                t=(sign*x-inner)/width
-                m=(sign*x>0)&(t>-.53)&(t<1.53)&(z>3.)
-                if not m.any():
-                    continue
-                t=t[m]
-                k=t.clip(0,1)
-                knots=np.linspace(0,1,len(upper))
-                def border(lid):
-                    heights=lid[::-1,1]
-                    smooth=heights.copy()
-                    smooth[1:-1]=.25*heights[:-2]+.5*heights[1:-1]+.25*heights[2:]
-                    return np.interp(k,knots,smooth)
-                top,bottom=border(upper),border(lower)
-                # Reduce the warp at the corners where the two lid
-                # contours meet. This also keeps wide shadow continuous.
-                arch=4*k*(1.-k)
-                center=(top+bottom)*.5
-                opening=np.maximum(0.,top-bottom)
-                dy=y[m]-center
-                sy=139.-22*k+5*arch-23.5*dy
-                sy+=np.clip(2*dy/(opening+.55),-1,1)*(11.75*opening-15*arch)
-                fade=np.clip(1.-1.9*np.abs(t-k),0,1)
-                fade*=np.clip((z[m]-3.)/2.,0,1)*np.clip(sign*x[m]/.8,0,1)
-                w=_lookup(self.eye,94-34*t,sy)*fade
-                rgb[m]+=(self.eye_tint-rgb[m])*(w*.61*p(110))[:,None]
+            w=_lookup(self.eye,127.5+(u-.5)*512.,127.5+(v*1024.-344.)*.75)
+            m=w>0
+            mix(m,self.eye_tint,w[m]*p(110))
+        if self.lip is not None:
+            sx=127.5+(u-.5)*1024.
+            sy=117.5+(v*1024.-534.)*1.5
+            w=_lookup(self.lip,sx,sy)*p(125)
+            m=w>0
+            mix(m,p.color(124),w[m])
         if self.cheek is not None:
             # Keep the full footprint of a rotated blush. Ease it out at
             # the rim of the facial UV island, including the ear seam.
@@ -109,17 +94,4 @@ class Cosmetics:
                 sx=128+83*(co*a-si*b)/(.077*size*(1.+.70*p(118)))
                 sy=155+78*(si*a+co*b)/(.083*size*(1.+.70*p(119)))
                 w=_lookup(self.cheek,sx,sy)*self.strength*edge[m]
-                rgb[m]+=(self.cheek_tint-rgb[m])*(.78*w)[:,None]
-
-    def lipstick(self,t,dy,width):
-        # The native atlas is an open mouth. Join its two inner borders
-        # on the deformed contact line. Do not color the space between them.
-        u=127.5-64*t
-        rim=np.interp(t,[0,.28,.59,.75,.9,1],[97,97,98,101,110,117])
-        v=np.where(dy>0,rim,234-rim)-18*dy/width
-        pigment,ny,roughness=self.lip
-        alpha=_lookup(pigment,u,v)
-        light=_lookup(ny,u,v)-.5
-        gloss=np.exp(-((dy+.19)/.10)**2-(t/.49)**2)
-        gloss*=np.clip(.77-_lookup(roughness,u,v)+light,0.,1.)*alpha
-        return alpha,gloss
+                mix(m,self.cheek_tint,w*.63)

@@ -12,21 +12,9 @@ from raster import CA, SA, VIEW
 from PIL import Image, ImageFilter
 
 
-# A single right-facing frame hides the near eye behind some fringes.
-# These portrait-only alignments were measured by testing hair coverage
-# over the iris in the standard camera. Values are yaw in degrees and side.
-_ANGLE = {
-    1: (-6, -1), 4: (-6, -1), 6: (-6, -1), 8: (-6, 1),
-    10: (-6, 1), 14: (-6, -1), 18: (-6, 1), 20: (-6, 1),
-    48: (-12, -1), 49: (-12, -1), 50: (-12, -1), 52: (-12, -1),
-}
-
-
-def alignment(index, facing):
-    # Apply one clearance angle per style in the frame of the camera.
-    # Side changes the sign, never the angle or the attachment's scale.
-    angle, handedness = _ANGLE.get(index,(0,1))
-    return angle*facing, handedness
+# The hair and eyebrow meshes share the opposite X convention to the head.
+# Apply it to all styles and mounts before either portrait camera is chosen.
+HAIR_BASIS = np.diag(np.array([-1.,1.,1.],np.float32))
 
 
 def _chunks(data):
@@ -295,17 +283,13 @@ def draw_hair(fetch, look, draw, meshes=None, *, cape=False):
     value = 1.+(value-1.)*(1-.56*silver)
     canvas = getattr(draw, "__self__", None)
     facing = getattr(canvas, "side", 1)
-    angle, side = alignment(index, facing)
-    c, s = np.cos(np.deg2rad(angle)), np.sin(np.deg2rad(angle))
-    turn = np.array([[side*c, 0, s], [0, 1, 0], [-side*s, 0, c]], np.float32)
     blend = hasattr(canvas, 'depth') and hasattr(canvas, 'color')
     if blend:
         depth, behind = canvas.depth.copy(), canvas.color.copy()
     for j, (xyz, faces, normal, uv, tangent) in enumerate(meshes):
         if cape and xyz[:,1].min()<146.:
             xyz=_cape_clearance(xyz)
-        if angle or side < 0:
-            xyz, normal, tangent = xyz @ turn.T, normal @ turn.T, tangent @ turn.T
+        xyz,normal,tangent=(v @ HAIR_BASIS for v in (xyz,normal,tangent))
         # These full-detail models have a visible solid hair tie (material
         # zero) on the first mesh. The other ties on 0051 fall below frame.
         if j == 0 and index in (8, 17, 47, 49, 50):
@@ -313,6 +297,6 @@ def draw_hair(fetch, look, draw, meshes=None, *, cape=False):
             draw(xyz, faces, (shade+8).clip(0, 255))
             continue
         shade = _shade(xyz, normal, color, tangent,facing)
-        draw(xyz, faces, shade, uv=uv, opacity=alpha, threshold=.24, brightness=value)
+        draw(xyz, faces, shade, uv=uv, opacity=alpha, threshold=None, brightness=value)
     if blend:
         _fringe(canvas, depth, behind)

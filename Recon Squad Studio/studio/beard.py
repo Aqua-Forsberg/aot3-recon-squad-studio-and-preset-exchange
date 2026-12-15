@@ -55,11 +55,11 @@ def _palettes_for_pose(data, p):
         check(0 <= j < i)
         parent[i] = parent[j]
     correction = np.linalg.inv(worlds[:445])[parent] @ worlds
-    return p.worlds[parent] @ correction, p.mouth.worlds[parent] @ correction, binds
+    return p.worlds[parent] @ correction, binds
 
 
 def _pose(data, p):
-    rest, closed, binds = _palettes_for_pose(data, p)
+    rest, binds = _palettes_for_pose(data, p)
     chunks = _chunks(data)
     streams = _streams(chunks[4][::-1])
     palettes = _palettes(chunks[6][::-1])
@@ -79,15 +79,8 @@ def _pose(data, p):
         weights /= total
         check(palette[:,2].max() < len(rest) and palette[:,0].max() < len(binds))
         joints, bind = palette[:,2], binds[palette[:,0]]
-        def skin(worlds):
-            return np.einsum('vn,vnij->vij', weights,
-                             (worlds[joints] @ bind).astype('f')[ids//3,:3])
-        # Blend the same neutral mouth pose used for the face into the
-        # upper lip, leaving the chin and sideburns in the creator pose.
-        from expression import closure_weight
-        oral = closure_weight(xyz)
-        transform = skin(rest)
-        transform += (skin(closed)-transform)*oral[:,None,None]
+        transform = np.einsum('vn,vnij->vij', weights,
+                              (rest[joints] @ bind).astype('f')[ids//3,:3])
         def rotate(v):
             return np.einsum('vij,vj->vi', transform[:,:,:3], v)
         yield rotate(xyz)+transform[:,:,3], faces, rotate(normal), uv, rotate(tangent)

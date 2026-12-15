@@ -2,11 +2,11 @@
 
 Two Windows tools for custom characters in *Attack on Titan 3*. Recon Squad Studio gives recruited scouts individual names, appearances and portraits. Preset Exchange lets players share a character design between saves, including designs made in the Steam demo.
 
-[Downloads and release notes](https://github.com/Aqua-Forsberg/aot3-recon-squad-studio-and-preset-exchange/releases) · [Studio guide](Recon%20Squad%20Studio/START%20HERE.txt) · [Preset Exchange guide](AOT3%20Preset%20Exchange/START%20HERE.txt)
+[1.3.2 release notes](https://github.com/Aqua-Forsberg/aot3-recon-squad-studio-and-preset-exchange/releases/tag/v1.3.2) · [Studio guide](Recon%20Squad%20Studio/START%20HERE.txt) · [Preset Exchange guide](AOT3%20Preset%20Exchange/START%20HERE.txt)
 
-[Stable release 1.3.1](https://github.com/Aqua-Forsberg/aot3-recon-squad-studio-and-preset-exchange/releases/tag/v1.3.1) · [Studio 1.3.2 beta 4](https://github.com/Aqua-Forsberg/aot3-recon-squad-studio-and-preset-exchange/releases/tag/v1.3.2-beta-4)
+**[Download both tools](https://github.com/Aqua-Forsberg/aot3-recon-squad-studio-and-preset-exchange/releases/download/v1.3.2/AOT3-Recon-Squad-Studio-and-Preset-Exchange-1.3.2.zip)** · [Studio 1.3.2](https://github.com/Aqua-Forsberg/aot3-recon-squad-studio-and-preset-exchange/releases/download/v1.3.2/Recon-Squad-Studio-1.3.2.zip) · [Preset Exchange 1.0](https://github.com/Aqua-Forsberg/aot3-recon-squad-studio-and-preset-exchange/releases/download/v1.3.2/AOT3-Preset-Exchange-1.0.zip)
 
-## Recon Squad Studio
+## Recon Squad Studio 1.3.2
 
 Each recruit keeps a copy of the assigned preset. A single preset slot can supply a whole squad, one design at a time. Replacing the design in that slot leaves existing scouts unchanged.
 
@@ -14,9 +14,11 @@ Each recruit keeps a copy of the assigned preset. A single preset slot can suppl
 - **Portraits** are rendered from the assigned look and the game's character creator assets. The preview shows both the full portrait and the minimap icon. **Show other side** switches the camera to reveal details such as an earring, scar or braid.
 - **Recon Squad 99** optionally raises the recruitment limit from 50 to 99. The deployment limit stays the same. Back up the save before exceeding 50 recruits and keep the cap installed for that save.
 
-### Portrait changes in 1.3.2 beta 4
+### Portrait changes in 1.3.2
 
-Studio renders lips against the shape of the mouth and blends the skin shading across the jaw and neck. Scars, face paint and makeup follow the curves of the face. Eyebrows and facial hair use their own saved color settings.
+Both views use the same 40° angle and crop. Switching sides reveals details on the opposite cheek or ear. Tall hairstyles get more headroom, and the shallower turn keeps more of the far eye visible behind bangs.
+
+Studio uses the selected head and saved face settings to shape the eyes, eyelids, lips, jaw and ears. Makeup, scars and under-eye contours follow the face. Eyebrows and facial hair use their saved colors.
 
 Portraits also use the selected top, jacket, goggles and earring placement. In **Preview portrait**, choose **Show cape** to use the scout’s saved cape color. The cape covers the goggles and part of the collar. Choose **Stage portrait** to keep the cape and camera settings for that scout.
 
@@ -49,7 +51,9 @@ The Steam demo supports export. The [demo setup](AOT3%20Preset%20Exchange/START%
 
 [`portrait.py`](Recon%20Squad%20Studio/studio/portrait.py) poses the character's head, hair and accessories and renders a transparent 256 px portrait. [`portraits.py`](Recon%20Squad%20Studio/studio/portraits.py) assigns texture slots. [`portrait_pack.py`](Recon%20Squad%20Studio/studio/portrait_pack.py) builds the loader's portrait pack and resource index. [`scout_hud.h`](Recon%20Squad%20Studio/source/scout_hud.h) selects the assigned portrait in the game UI.
 
-[`expression.py`](Recon%20Squad%20Studio/studio/expression.py) closes the mouth in a neutral pose and fits the lip texture to the resulting surface. [`marks.py`](Recon%20Squad%20Studio/studio/marks.py) places face paint on the posed head. [`uniform.py`](Recon%20Squad%20Studio/studio/uniform.py) selects clothing meshes for the saved top and jacket. Studio stores the camera and cape choices in `mirrors.bin` and `capes.bin` alongside the scout assignments.
+[`creator_pose.py`](Recon%20Squad%20Studio/studio/creator_pose.py) reads the game’s face editing tables and applies the saved slider values to the head skeleton. [`expression.py`](Recon%20Squad%20Studio/studio/expression.py) assembles the eyelids, lips and ears using the head model’s texture coordinates. [`eyes.py`](Recon%20Squad%20Studio/studio/eyes.py) positions the eyes, eyelashes and brows on the posed head.
+
+[`marks.py`](Recon%20Squad%20Studio/studio/marks.py) places face paint on the skin. [`uniform.py`](Recon%20Squad%20Studio/studio/uniform.py) selects clothing meshes for the saved top and jacket. Studio stores the camera and cape choices in `mirrors.bin` and `capes.bin` alongside the scout assignments.
 
 ### Save handling
 
@@ -65,11 +69,11 @@ Studio uses eleven spare portrait slots first. Larger sets can reuse textures sh
 
 The [build guide](Recon%20Squad%20Studio/source/BUILD.txt) covers the Zig 0.13.0 compiler command, plug-in modules and SHA-256 verification. The editors run from the Python files in their respective tool folders.
 
-### SHA-256 for 1.3.2 beta 4
+### SHA-256 for 1.3.2
 
 | File | SHA-256 |
 | --- | --- |
-| `AOT3-Recon-Squad-Studio-and-Preset-Exchange-1.3.2-beta-4.zip` | `3989132afe9c277656f408c93e43099e0012fdc6434b657950f2a0aceb7ee674` |
-| `Recon-Squad-Studio-1.3.2-beta-4.zip` | `0ce4b2d8efcf25399529c0f6d2565f5c0c41a21c07611838b157d7551ad56c21` |
+| `AOT3-Recon-Squad-Studio-and-Preset-Exchange-1.3.2.zip` | `740da1c0f70d7005245c8736887c0c3b9b40435904429f3ab17fbebabb6cbd93` |
+| `Recon-Squad-Studio-1.3.2.zip` | `f425862454b2b472315dbe8d7f0d16fbe22958ad1e5584b8002b4e4d6b1a8c82` |
 | `AOT3-Preset-Exchange-1.0.zip` | `0d71f95e776f856c5749c33583ddc44c2ffe007d9b51e06e3f70773b899b6a8e` |
 | `ScoutLooks.dll` | `4d025020e8f020822fab93d44e53d8d7c212cd2619f2c71690e4add0de23da64` |

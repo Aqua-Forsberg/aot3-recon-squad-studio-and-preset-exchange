@@ -24,17 +24,21 @@ def _amount(p, row, low, high):
     return min(high,max(low,value)) if math.isfinite(value) else 0.
 
 
-# Anchor a local material patch in the face UVs. This way it follows the
-# deformed skin, including the forehead and the crease near either eye.
-# The transform and key light are estimates for this portrait camera.
+# The brow, forehead, tear trough and outer corner share an upper-face
+# atlas. Their placement relative to each other is part of the textures.
+# The separate mouth atlas covers the lower half of the head.
 _LINES = (
-    # switch, material, depth limit, face V, patch V, width/height scale
-    (158, 1, 1., .298, .515, 2.45, 3.80),
-    (90,  2, 1.2,.226, .230, 1.60, 2.65),
-    (87,  3, 1.5,.392, .750, 1.43, 2.85),
-    (92,  4, 1., .354, .616, 1.94, 2.52),
-    (94,  5, 1., .465, .180, 2.30, 2.38),
+    (158, 1, 1.), (90, 2, 1.2), (87, 3, 1.5), (92, 4, 1.), (94, 5, 1.),
 )
+
+
+def _pigment(data,kind):
+    if (len(data)!=5068096 or data[:8]!=b'GT1G1600' or
+            data[36:39]!=b'\x83\x59\x99' or not 1<=kind<29):
+        raise ValueError('Unrecognized creator face paint material')
+    pos=56+kind*131072
+    return np.asarray(Image.frombytes('RGBA',(512,512),data[pos:pos+131072],
+                                      'bcn',(1,'BC1')),np.float32)[:,:,:3]
 
 
 def _relief(data,kind):
@@ -80,6 +84,7 @@ def _decal(p,row,kind,x,y):
 
 def _paint_layers(fetch,p):
     layers = []
+    pigments=None
     for row in (126,136,146):
         if p(row+9)<=0:
             continue
@@ -92,12 +97,11 @@ def _paint_layers(fetch,p):
         atlas = kind if kind>=7 else (kind+24 if kind<5 else kind+17)
         mask = _tile(data,atlas,2)[:,:,1]
         normal = _relief(data,atlas) if kind in (19,20,21) else None
-        # The base color plane is a uniform swatch. All paint slots
-        # store their own pigment independently of the coverage mask.
         tint = p.color(row+1)
-        if kind in (20,21):
-            tint = np.array([59,23,18])+.36*tint
-        layers.append((row,kind,mask,normal,tint))
+        if pigments is None:
+            pigments=fetch('R_G1T[CharacterCreate_01_Compact_pb2warray]')
+        native=_pigment(pigments,atlas)
+        layers.append((row,kind,mask,normal,tint,native))
     return layers
 
 
@@ -111,7 +115,7 @@ class FaceDetails:
         self.paint = _paint_layers(fetch,p) if paint_coords is not None else []
         self.p = p
         self.layers = []
-        for switch,kind,limit,center,offset,sx,sy in _LINES:
+        for switch,kind,limit in _LINES:
             strength = _amount(p,switch+1,0.,limit)
             if not p.number(switch) or not strength:
                 continue
@@ -121,7 +125,7 @@ class FaceDetails:
                 kind=6
             normal = _relief(atlas,kind)
             shadow = 1.-_tile(atlas,kind,2)[:,:,0]
-            self.layers.append((normal,shadow,strength,center,offset,sx,sy))
+            self.layers.append((kind,normal,shadow,strength))
 
     def __call__(self,rgb,u,v,i,j,k,a,b,c):
         # Accumulate normals before lighting, and pigments in slot order.
@@ -129,14 +133,18 @@ class FaceDetails:
         detail = None
         if self.layers or self.paint:
             detail = np.zeros((len(u),3),np.float32)
-        for normal,shadow,strength,center,offset,sx,sy in self.layers:
-            tx = .5+(u-.5)*sx
-            ty = offset+(v-center)*sy
+        for kind,normal,shadow,strength in self.layers:
+            if kind<=4:
+                tx=.5+(u-.5)*2.
+                ty=.5+(v-.32)*4.
+            else:
+                tx=.5+(u-.5)*2.30
+                ty=.18+(v-.465)*2.38
             use = (tx>0)&(tx<1)&(ty>0)&(ty<1)&(v<.6)
             s,t = tx[use],ty[use]
             for axis in (0,1):
-                detail[use,axis] += .43*strength*_sample(normal[:,:,axis],s,t)
-            detail[use,2] += .21*strength*_sample(shadow,s,t)
+                detail[use,axis] += .22*strength*_sample(normal[:,:,axis],s,t)
+            detail[use,2] += .074*strength*_sample(shadow,s,t)
         paints = []
         if self.paint:
             pts = self.paint_coords
@@ -145,7 +153,7 @@ class FaceDetails:
             # island. A flat depth test would slice the curved temples.
             edge = np.clip((.285-np.abs(u-.5))/.046,0,1)
             edge *= np.clip((v-.055)/.06,0,1)*np.clip((.64-v)/.06,0,1)
-            for row,kind,mask,normal,tint in self.paint:
+            for row,kind,mask,normal,tint,native in self.paint:
                 s,t,co,si,du,dv = _decal(self.p,row,kind,x,y)
                 use = (s>0)&(s<1)&(t>0)&(t<1)&(edge>0)
                 if not use.any():
@@ -154,17 +162,20 @@ class FaceDetails:
                 s,t = s[ids],t[ids]
                 strength = self.p(row+9)*edge[ids]
                 coverage = strength*_sample(mask,s,t)
+                dye = np.column_stack([_sample(ch,s,t) for ch in native.transpose(2,0,1)])
+                pigment = dye+(255.-dye)*tint/255.
+                if kind in (19,20,21):
+                    coverage*=.55
                 if normal is not None:
                     # Keep the authored bevel outside the ink. Taper
                     # the relief at the texture boundary before wrapping.
                     fade = np.clip(128*np.minimum.reduce([s,t,1.-s,1.-t]),0,1)
-                    scale = .42*strength*fade
+                    scale = .24*strength*fade
                     nx = du*scale*_sample(normal[:,:,0],s,t)
                     ny = dv*scale*_sample(normal[:,:,1],s,t)
                     detail[ids,0] += co*nx-si*ny
                     detail[ids,1] += si*nx+co*ny
-                opacity = {20:.43,21:.66}.get(kind,1.)
-                paints.append((ids,(coverage*opacity)[:,None],tint))
+                paints.append((ids,coverage[:,None],pigment))
         result = self.base(rgb,u,v,i,j,k,a,b,c,detail=detail)
         if self.ear_weight is not None:
             e = self.ear_weight

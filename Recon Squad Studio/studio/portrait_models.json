@@ -1,11 +1,4 @@
 {
-  "R_G1FPOSE[CC_FACE_0000]": [
-    3424602209,
-    "0xe6ea107a.fdata",
-    16,
-    48188,
-    400316
-  ],
   "R_G1M[CC_ACC_0001]": [
     16994090,
     "0x4e565e42.fdata",
@@ -664,6 +657,13 @@
     828875,
     15204424
   ],
+  "R_G1T[CharacterCreate_01_Compact_pb2warray]": [
+    3771556579,
+    "0x8baaa1ce.fdata",
+    151088,
+    183774,
+    5068096
+  ],
   "R_G1T[CharacterCreate_02_Compact_pb2warray2]": [
     4042273554,
     "0x8baaa1ce.fdata",
@@ -852,6 +852,13 @@
     1289872,
     53802,
     53714
+  ],
+  "R_G1T[MPR_Rumble_Character_CCFACE_eye_l_0000_kidsetm]": [
+    842696386,
+    "0x19287892.fdata",
+    1343904,
+    47203,
+    47115
   ],
   "R_G1T[MPR_Rumble_Character_CCFACE_eyebrow_kidsalb]": [
     4269883803,
@@ -2406,6 +2413,13 @@
     108233232,
     36333,
     151108
+  ],
+  "RtRigEnt.CharacterCreate.FaceEditEyeAnim.mud": [
+    2735640591,
+    "0xaf1960fa.fdata",
+    108269568,
+    8517,
+    32660
   ],
   "RtRigEnt.CharacterCreate.FaceEditEyebrow.mud": [
     3685609686,
