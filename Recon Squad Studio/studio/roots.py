@@ -35,7 +35,7 @@ class Pigment:
             # Ear cut-outs, temples, and the forehead follow the UVs of
             # the posed skin. The atlas has a different vertical scale.
             self.layers.append((mask, p.color(84), .77, 1., 1.57, -.007))
-        color=p.color(84 if p.data[0x904]&2 else 86)
+        color=p.color(84 if p.data[0x91c]&2 else 86)
         for part in beard:
             # The beard atlas spans the lower half of the head. All ten
             # materials share the same position of the mouth opening.

@@ -5,11 +5,12 @@ from zlib import crc32
 import profiles
 
 MAGIC = b'AOT3MR01'
+CAPE_MAGIC = b'AOT3CP01'
 HEADER = Struct('<8sII')
 RECORD = Struct('<IHHBBB')
 
 
-def encode(entries):
+def encode(entries, magic=MAGIC):
     if len(entries) > profiles.MAX_PROFILES:
         raise ValueError('Too many portrait settings.')
     body = bytearray()
@@ -18,22 +19,22 @@ def encode(entries):
         profiles._check_key(key)
         visual = entries[key]
         if key[0] <= previous or not (0 <= visual <= 46 or visual == 255):
-            raise ValueError('Invalid portrait orientation.')
+            raise ValueError('Invalid scout portrait setting.')
         previous = key[0]
         body.extend(RECORD.pack(*key, visual))
-    return HEADER.pack(MAGIC, len(entries), crc32(body)) + body
+    return HEADER.pack(magic, len(entries), crc32(body)) + body
 
 
-def decode(blob):
+def decode(blob, expected=MAGIC):
     if len(blob) < HEADER.size:
         raise ValueError('Incomplete portrait settings.')
     magic, count, checksum = HEADER.unpack_from(blob)
     body = memoryview(blob)[HEADER.size:]
-    if (magic != MAGIC or count > profiles.MAX_PROFILES
+    if (magic != expected or count > profiles.MAX_PROFILES
             or len(body) != count * RECORD.size or crc32(body) != checksum):
         raise ValueError('Unrecognized or damaged portrait settings.')
     result = {row[:5]: row[5] for row in RECORD.iter_unpack(body)}
-    if encode(result) != blob:
+    if encode(result, expected) != blob:
         raise ValueError('Invalid or duplicate portrait settings.')
     return result
 

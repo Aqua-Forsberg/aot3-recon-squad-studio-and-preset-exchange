@@ -31,6 +31,7 @@ def portrait_dialog(parent, project, scout, rgba):
     serial, name = scout['serial'], project.display_name(scout)
     chosen = None
     alternate = tk.BooleanVar(master=parent, value=project.other_side(scout))
+    cape = tk.BooleanVar(master=parent, value=project.show_cape(scout))
     def images(data):
         source = Image.frombytes('RGBA', (256, 256), data)
         # Match the actual game texture compression before displaying HUD size.
@@ -59,24 +60,24 @@ def portrait_dialog(parent, project, scout, rgba):
         labels.append(picture)
         ttk.Label(holder, text=label, style='Soft.TLabel').pack(pady=(5, 0))
     def show_notes():
-        notes = project.preview_warnings(scout, other_side=alternate.get())
+        notes = project.preview_warnings(scout, other_side=alternate.get(), cape=cape.get())
         if notes:
             notice.configure(text=' '.join(notes), foreground='#ffd18b')
         else:
             notice.configure(text='The scout keeps facing the same way. Lighting and expressions may differ in game.',
                              foreground=SOFT)
 
-    def switch():
+    def switch(option):
         dialog.configure(cursor='watch')
-        notice.configure(text='Rendering the other side…', foreground=SOFT)
+        notice.configure(text='Rendering portrait…', foreground=SOFT)
         dialog.update_idletasks()
         try:
-            data = project.preview(scout, other_side=alternate.get())
+            data = project.preview(scout, other_side=alternate.get(), cape=cape.get())
             photos[:] = images(data)
             for label, photo in zip(labels, photos):
                 label.configure(image=photo)
         except Exception as error:
-            alternate.set(not alternate.get())
+            option.set(not option.get())
             messagebox.showerror(TITLE, str(error), parent=dialog)
         finally:
             dialog.configure(cursor='')
@@ -84,11 +85,16 @@ def portrait_dialog(parent, project, scout, rgba):
 
     def stage():
         nonlocal chosen
-        chosen = alternate.get()
+        chosen = (alternate.get(), cape.get())
         dialog.destroy()
 
-    toggle = ttk.Checkbutton(body, text='Show other side', variable=alternate, command=switch)
-    toggle.pack(anchor='w', pady=(12, 4))
+    controls = ttk.Frame(body)
+    controls.pack(anchor='w', pady=(12, 4))
+    toggle = ttk.Checkbutton(controls, text='Show other side', variable=alternate,
+                             command=lambda: switch(alternate))
+    toggle.pack(side='left')
+    ttk.Checkbutton(controls, text='Show cape', variable=cape,
+                    command=lambda: switch(cape)).pack(side='left', padx=(18, 0))
     notice = ttk.Label(body, style='Soft.TLabel', wraplength=395)
     notice.pack(anchor='w', fill='x', pady=(0, 8))
     show_notes()
@@ -217,7 +223,7 @@ def rename_dialog(parent, scout, current):
 class Editor:
     def __init__(self, win):
         self.win, self.project = win, None
-        win.title(TITLE + '   /   AOT3   •   1.3.1')
+        win.title(TITLE + '   /   AOT3   •   1.3.2 beta 4')
         win.configure(background=BG)
         win.protocol('WM_DELETE_WINDOW',self.exit)
         win.minsize(890,600)
@@ -443,6 +449,8 @@ class Editor:
             label=f'Slot {saved[1]} copy  ·  Hair {saved[2][0x8f9]}' if saved else 'Original'
             if saved and p.other_side(r):
                 label=f'Slot {saved[1]} copy  ·  Other side'
+            if saved and p.show_cape(r):
+                label+='  ·  Cape'
             tags=['accent'] if custom else []
             if r['slot']%2:tags.append('alt')
             self.table.insert('', 'end', iid=str(r['serial']), values=(r['serial'],name,label),tags=tags)
@@ -523,10 +531,10 @@ class Editor:
             self.win.configure(cursor='')
             self.progress(previous)
             chosen=portrait_dialog(self.win,p,scout,rgba)
-            if chosen is not None and chosen!=p.other_side(scout):
-                self.change(lambda:p.set_other_side(scout['serial'],chosen))
+            if chosen is not None and chosen!=(p.other_side(scout),p.show_cape(scout)):
+                self.change(lambda:p.set_portrait(scout['serial'],*chosen))
                 if not p.auto_portraits:
-                    self.message.set('Choose Automatic portraits and Apply mod to use this angle in game.')
+                    self.message.set('Choose Automatic portraits and Apply mod to use these settings in game.')
         except Exception as e:
             self.win.configure(cursor='')
             self.message.set(previous)
@@ -564,10 +572,10 @@ class Editor:
     def restore(self):
         root=self.project.game/studio.CONFIG.parent/'backups'
         path=filedialog.askopenfilename(parent=self.win,title='Restore names, appearances or portrait settings',initialdir=str(root),
-                                       filetypes=[('Studio backups',('names.bin.bak','scouts.bin.bak','mirrors.bin.bak')),
+                                       filetypes=[('Studio backups',('names.bin.bak','scouts.bin.bak','mirrors.bin.bak','capes.bin.bak')),
                                                   ('Names','names.bin.bak'),('Appearances','scouts.bin.bak'),
-                                                  ('Portrait settings','mirrors.bin.bak'),
-                                                  ('Studio files',('names.bin','scouts.bin','mirrors.bin'))])
+                                                  ('Portrait settings',('mirrors.bin.bak','capes.bin.bak')),
+                                                  ('Studio files',('names.bin','scouts.bin','mirrors.bin','capes.bin'))])
         if path:self.change(lambda:self.project.restore(path))
 
     def apply(self):
@@ -600,10 +608,11 @@ class Editor:
                 return
             text=f'Apply to {p.game}\n\nCustom names  ·  {len(p.names)}\nCustom looks  ·  {len(p.looks)}\nSave files stay unchanged.'
             if p.unmatched():text+=f'\nUnmatched entries kept  ·  {len(p.unmatched())}'
-            if studio.MIRRORS in changes:
+            if studio.MIRRORS in changes or studio.CAPES in changes:
                 text+=f'\nPortraits set to show the other side  ·  {len(p.mirrors)}'
+                text+=f'\nPortraits with a cape  ·  {len(p.capes)}'
                 if not p.auto_portraits:
-                    text+='\nStudio will save the angles. Enable Automatic portraits to see them in game.'
+                    text+='\nStudio will save the portrait settings. Enable Automatic portraits to see them in game.'
             if any(path in changes for path in studio.PORTRAIT_PATHS):
                 if studio.ROUTES in changes and changes[studio.ROUTES][1] is None:
                     text+='\n\nStudio will remove its portrait file mod and restore the original portraits.'
@@ -643,4 +652,3 @@ if __name__=='__main__':
     win=tk.Tk()
     app=Editor(win)
     win.mainloop()
-

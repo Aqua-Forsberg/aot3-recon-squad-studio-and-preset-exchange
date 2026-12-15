@@ -61,7 +61,7 @@ def _patch(raw):
 def _glass(c, p, fetch, part, xyz, faces, normal):
     # Depth-test both faces of the glass, then blend only the nearest sample.
     # Do not let a transparent lens cast an opaque outline across the eye.
-    if part in (180,181):
+    if part in (180,181,207):
         variant = ('M0012Hans_glass_BLEND' if part == 180 else
                    ('CCACC0011_glass_01_BLEND' if p.data[0x8fd] == 15
                     else 'CCACC0011_glass_BLEND'))
@@ -110,17 +110,25 @@ def draw_eyewear(c,p,fetch):
     part = p.data[0x912]
     if p.data[0x8fd] == 255:
         return
-    if part not in SUPPORTED_EYEWEAR:
-        p.warnings.append('DLC eyewear is missing from this portrait.' if part in DLC_EYEWEAR
-                          else 'Unrecognized eyewear was omitted.')
+    if part in DLC_EYEWEAR:
+        from accessories import expansion
+        outfit = expansion(fetch,p,part)
+        if outfit is None:
+            return
+        _, meshes, maps = outfit
+    elif part in SUPPORTED_EYEWEAR:
+        raw = fetch(f'R_G1M[CC_ACC_{part-170:04d}]')
+        layers = _patch(raw) if part == 175 else _meshes(raw)
+        meshes = [mesh[:4] for mesh in layers]
+        maps = [_texture(fetch,part)]
+    else:
+        p.warnings.append('Unrecognized eyewear was omitted.')
         return
-    raw = fetch(f'R_G1M[CC_ACC_{part-170:04d}]')
-    meshes = _patch(raw) if part == 175 else _meshes(raw)
-    texture = _texture(fetch,part)
-    for i,(xyz,faces,n,uv,_) in enumerate(meshes):
-        if i:
+    for i,(xyz,faces,n,uv) in enumerate(meshes):
+        if i >= len(maps):
             _glass(c,p,fetch,part,xyz,faces,n)
             continue
+        texture = maps[i]
         u,v = ((uv*len(texture)).astype(int) % len(texture)).T
         base = texture[v,u]
         if part == 175:

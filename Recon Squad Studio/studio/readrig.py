@@ -74,10 +74,11 @@ def _palettes(section):
         p += l*12
 
 
-def _deltas(data, block, count):
+def _deltas(data, block, count, normals):
     magic,size,table,layout,n = struct.unpack_from('<8sIHHI',data,block)
     check(magic == b'PH1G0100' and n == 14 and block+size <= len(data))
     result = np.zeros((n,count,3), np.float32)
+    directions = np.zeros_like(result)
     for i in range(n):
         model = block + struct.unpack_from('<I',data,block+table+4*i)[0]
         extent, = struct.unpack_from('<I',data,model+8)
@@ -89,8 +90,12 @@ def _deltas(data, block, count):
         ids = np.ndarray(num,'<u4',buffer=b,offset=20,strides=(stride,))
         check(ids.max()<count and len(np.unique(ids))==num)
         result[i,ids] = np.ndarray((num,3),'<f4',buffer=b,strides=(stride,4))
-    check(np.isfinite(result).all())
-    return result
+        # Positions are relative, but the packed directions are unit
+        # normals at the target. Store differences for additive blending.
+        target = np.ndarray((num,3),'<f2',buffer=b,offset=12,strides=(stride,2))
+        directions[i,ids] = target.astype('f')-normals[ids]
+    check(np.isfinite(result).all() and np.isfinite(directions).all())
+    return result, directions
 
 
 @dataclass
@@ -104,6 +109,16 @@ class Surface:
     deltas: np.ndarray
     triangles: np.ndarray
     uv: np.ndarray
+
+    normals: np.ndarray
+    normal_deltas: np.ndarray
+
+    def directions(self, worlds, morph):
+        n = self.normals+np.einsum('m,mvj->vj', morph, self.normal_deltas)
+        palette = (np.asarray(worlds)[self.joints] @ self.inverse)[:,:3,:3]
+        transform = np.einsum('vn,vnij->vij', self.weights, palette[self.indices])
+        posed = np.einsum('vij,vj->vi', transform, n)
+        return (posed/np.maximum(np.linalg.norm(posed,axis=1,keepdims=True),1e-8)).astype('f')
 
     def skin(self, worlds, morph=None):
         return self.pose(np.asarray(worlds)[self.joints] @ self.inverse, morph)
@@ -161,8 +176,12 @@ class Rig:
             uv = np.ndarray((num,2),'<f2',buffer=b,offset=stride2-12,
                             strides=(stride2,2)).astype(np.float32)
             check(tri.max() < num and np.isfinite(uv).all())
+            normals = np.ndarray((num,3),'<f2',buffer=a,offset=12,
+                                 strides=(stride,2)).astype('f')
+            check(np.isfinite(normals).all())
+            morphs,directions = _deltas(data,block,num,normals)
             self.surfaces.append(Surface(layout,xyz,palette[:,2],binds[palette[:,0]],
-                                 ix//3,weights,_deltas(data,block,num),tri,uv))
+                                 ix//3,weights,morphs,tri,uv,normals,directions))
 
 
 def read_poses(data, rig):

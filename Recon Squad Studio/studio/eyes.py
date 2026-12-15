@@ -125,23 +125,23 @@ def _lashes(c, data, chunks, p, sign, top, bot, ink):
 
 
 def _brows(c, fetch, p):
-    # Creator table 120 has an enabled zero/default entry before the 26
-    # material hashes. The blank rows have index 255. Use the first brow
-    # mesh for the default so it still receives this scout's pose and tint.
-    code = p.number(22) & 0xffffffff
-    options = {((base + 0x59db6a41*j) & 0xffffffff): i+j
-               for base, i, count in ((0x04af7386, 0, 9), (0x8cb1d2e4, 9, 10),
-                                       (0x6e8f9c83, 19, 7)) for j in range(count)}
-    if code and code not in options:
-        p.warnings.append('Unknown brow style. The default brow is shown.')
-    if code and code not in options:
+    # The appearance record stores the selected brow separately from
+    # the editor parameter. Table 120 numbers the 26 meshes from one.
+    style = p.data[0x8f5]
+    if style==0:
+        return
+    if not 1<=style<=26:
         p.warnings.append('Unknown eyebrow style. Showing the default shape.')
-    which = options.get(code, 0)
+        style=1
+    which = style-1
     from bindings import part_pose
     data=fetch('R_G1M[CC_EYEBROW]')
     ch=_chunks(data)
     xyz, tri, uv = _part(ch, which)
     xyz=part_pose(data,ch,p.worlds,which,xyz)
+    # Match the handedness of the face materials before the camera
+    # turn. Asymmetric cuts then stay on the same side as the skin.
+    xyz[:,0]*=-1.
     xyz[:,1]+=.205
     color = p.color(84 if p.match else 23)
     tex = _mip(fetch, 'eyebrow', 43688)

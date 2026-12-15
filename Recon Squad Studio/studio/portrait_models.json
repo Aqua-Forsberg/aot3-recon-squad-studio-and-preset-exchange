@@ -594,6 +594,55 @@
     2007102,
     3780772
   ],
+  "R_G1M[DLC_ACC_0001]": [
+    2459649355,
+    "MountPoint_2/0x52e4bfe3.fdata",
+    3264,
+    122024,
+    226924
+  ],
+  "R_G1M[DLC_ACC_0002]": [
+    2671000268,
+    "MountPoint_2/0x4167c664.fdata",
+    16,
+    96445,
+    182720
+  ],
+  "R_G1M[DLC_ACC_0003]": [
+    2882351181,
+    "MountPoint_2/0x2feacce5.fdata",
+    16,
+    34998,
+    71260
+  ],
+  "R_G1M[DLC_ACC_0004]": [
+    3093702094,
+    "MountPoint_2/0x1e6dd366.fdata",
+    3296,
+    26462,
+    57456
+  ],
+  "R_G1M[DLC_ACC_0005]": [
+    3305053007,
+    "MountPoint_2/0x0cf0d9e7.fdata",
+    16,
+    49069,
+    90312
+  ],
+  "R_G1M[DLC_ACC_0006]": [
+    3516403920,
+    "MountPoint_4/0xfb73e068.fdata",
+    3280,
+    80221,
+    193200
+  ],
+  "R_G1M[DLC_ACC_0007]": [
+    3727754833,
+    "0xe9f6e6e9.fdata",
+    16,
+    172643,
+    378572
+  ],
   "R_G1M[DLC_HAIR_0001]": [
     681926222,
     "MountPoint_2/0x0343f586.fdata",
@@ -2127,6 +2176,83 @@
     1994017,
     1993929
   ],
+  "R_G1T[MPR_Rumble_Character_DLC0001MikasaSchool_choker_acc_kidsalb]": [
+    2830134563,
+    "MountPoint_2/0x1e6dd366.fdata",
+    30256,
+    95218,
+    95130
+  ],
+  "R_G1T[MPR_Rumble_Character_DLC0001MikasaSchool_ring_kidsalb]": [
+    2948905251,
+    "MountPoint_2/0xaa3f5602.fdata",
+    56733856,
+    127966,
+    127878
+  ],
+  "R_G1T[MPR_Rumble_Character_DLC0002ArminSchool_glasses_kidsalb]": [
+    2016728127,
+    "MountPoint_2/0xaa3f5602.fdata",
+    82333680,
+    100617,
+    100529
+  ],
+  "R_G1T[MPR_Rumble_Character_DLCACC0006_acc_l_kidsalb]": [
+    1440473863,
+    "MountPoint_4/0xfb73e068.fdata",
+    84064,
+    43988,
+    43900
+  ],
+  "R_G1T[MPR_Rumble_Character_DLCACC0006_acc_r_kidsalb]": [
+    2930324673,
+    "MountPoint_4/0xfb73e068.fdata",
+    363840,
+    43988,
+    43900
+  ],
+  "R_G1T[MPR_Rumble_Character_DLCACC0007_glasses_kidsalb]": [
+    3782416298,
+    "0xe9f6e6e9.fdata",
+    173376,
+    124686,
+    124598
+  ],
+  "R_G1T[MPR_Rumble_Character_DLCACC0007_wings_kidsalb]": [
+    4138235788,
+    "0xe9f6e6e9.fdata",
+    985040,
+    43988,
+    43900
+  ],
+  "R_G1T[MPR_Rumble_Character_EV0012HansRollup_shirts1_kidsnmh]": [
+    52482195,
+    "0xbe3cd2cc.fdata",
+    18727312,
+    430393,
+    430305
+  ],
+  "R_G1T[MPR_Rumble_Character_M0000Eren_backparts1_kidsalb]": [
+    3485141102,
+    "0x22a96332.fdata",
+    101120,
+    62629,
+    62541
+  ],
+  "R_G1T[MPR_Rumble_Character_M0000Eren_backparts1_kidsnmh]": [
+    1386205564,
+    "0x22a96332.fdata",
+    849040,
+    96434,
+    96346
+  ],
+  "R_G1T[MPR_Rumble_Character_M0008Sasha_shirts1_kidsocc]": [
+    618724620,
+    "0x22a96332.fdata",
+    127714992,
+    396013,
+    395925
+  ],
   "R_G1T[MPR_Rumble_Character_M0012Hans_eyeglass_kidsalb]": [
     3535999140,
     "0x22a96332.fdata",
@@ -2141,12 +2267,117 @@
     208,
     120
   ],
+  "R_G1T[MPR_Rumble_Character_M0100HeroM_backparts1_kidsocc]": [
+    3819641154,
+    "0x5bfa73f3.fdata",
+    105728,
+    104153,
+    104065
+  ],
   "R_G1T[MPR_Rumble_Character_M0100HeroM_goggles_kidsalb]": [
     2140488682,
     "0x5bfa73f3.fdata",
     18318048,
     294298,
     294210
+  ],
+  "R_G1T[MPR_Rumble_Character_M0100HeroM_goggles_kidsccr]": [
+    1396338639,
+    "0x5bfa73f3.fdata",
+    18612352,
+    98015,
+    97927
+  ],
+  "R_G1T[MPR_Rumble_Character_M0100HeroM_hoodie2_kidsalb]": [
+    4121016834,
+    "0x54b50ffe.fdata",
+    11480880,
+    1145370,
+    1145282
+  ],
+  "R_G1T[MPR_Rumble_Character_M0100HeroM_hoodie2_kidsnmh]": [
+    2040622736,
+    "0x54b50ffe.fdata",
+    15035216,
+    1865695,
+    1865607
+  ],
+  "R_G1T[MPR_Rumble_Character_M0100HeroM_hoodie2_kidsocc]": [
+    4032952906,
+    "0x54b50ffe.fdata",
+    16900912,
+    1508706,
+    1508618
+  ],
+  "R_G1T[MPR_Rumble_Character_M0100HeroM_manteau1_kidsalb]": [
+    806518500,
+    "0x5bfa73f3.fdata",
+    22759952,
+    356430,
+    356342
+  ],
+  "R_G1T[MPR_Rumble_Character_M0100HeroM_manteau1_kidsnmh]": [
+    738810902,
+    "0x5bfa73f3.fdata",
+    23226160,
+    436338,
+    436250
+  ],
+  "R_G1T[MPR_Rumble_Character_M0100HeroM_manteau1_kidsocc]": [
+    2371504028,
+    "0x5bfa73f3.fdata",
+    23662512,
+    400561,
+    400473
+  ],
+  "R_G1T[MPR_Rumble_Character_M0100HeroM_roundcollar1_kidsalb]": [
+    2498693432,
+    "0x5bfa73f3.fdata",
+    24590864,
+    387292,
+    387204
+  ],
+  "R_G1T[MPR_Rumble_Character_M0100HeroM_roundcollar1_kidsnmh]": [
+    3538943338,
+    "0x5bfa73f3.fdata",
+    25057744,
+    373768,
+    373680
+  ],
+  "R_G1T[MPR_Rumble_Character_M0100HeroM_roundcollar1_kidsocc]": [
+    53720560,
+    "0x5bfa73f3.fdata",
+    25431520,
+    428569,
+    428481
+  ],
+  "R_G1T[MPR_Rumble_Character_M0100HeroM_shirts1_kidsalb]": [
+    276279656,
+    "0x54b50ffe.fdata",
+    22490064,
+    388552,
+    388464
+  ],
+  "R_G1T[MPR_Rumble_Character_M0100HeroM_turtleneck1_kidsalb]": [
+    508681990,
+    "0x54b50ffe.fdata",
+    23701840,
+    331918,
+    331830
+  ],
+  "R_G1T[MPR_Rumble_Character_M0100HeroM_turtleneck1_kidsnmh]": [
+    2066259092,
+    "0x54b50ffe.fdata",
+    24085856,
+    464898,
+    464810
+  ],
+  "R_G1T[MPR_Rumble_Character_M0100HeroM_turtleneck1_kidsocc]": [
+    1122548558,
+    "0x54b50ffe.fdata",
+    24550768,
+    440476,
+    440388
   ],
   "RtRigEnt.CharacterCreate.FaceEditCheek.mud": [
     3737887603,

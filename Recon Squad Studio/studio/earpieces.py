@@ -1,4 +1,4 @@
-"""Model and pose the four base creator earrings in the neutral portrait."""
+"""Model and pose creator earrings in the neutral portrait."""
 import struct
 import numpy as np
 from PIL import Image
@@ -45,21 +45,59 @@ def _hinges(raw, worlds):
         yield pose, pivot
 
 
+def _expansion_hinges(raw, worlds, part):
+    start=raw.rfind(b'MM1G0200')
+    check(start>=0)
+    count,=struct.unpack_from('<I',raw,start+12)
+    check(count==(8 if part==201 else 4) and start+16+count*64<=len(raw))
+    bind=np.frombuffer(raw,'<f4',count*16,start+16).reshape((-1,4,4)).transpose(0,2,1)
+    for i in range(2):
+        j=i*(count//2)
+        if part==201:
+            transform=.55*(worlds[287+i]@bind[j+1])+.45*(worlds[291+i]@bind[j+3])
+            rest=bind[j+1]
+        elif part==203:
+            rest=bind[j]
+            transform=worlds[287+i]@rest
+        else:
+            rest=bind[j+1]
+            transform=worlds[291+i]@rest
+        pivot=np.linalg.inv(rest)[:3,3]
+        check(np.isfinite(transform).all() and np.isfinite(pivot).all())
+        yield transform,pivot
+
+
 def draw_earpieces(c,p,fetch):
     style = _STYLES.get(p.data[0x8fe])
     if p.data[0x8fe]==255:
         return
-    if style is None or p.data[0x913]!=170+style[0]:
+    part=p.data[0x913]
+    if part in (201,202,203,206):
+        from accessories import expansion
+        outfit=expansion(fetch,p,part)
+        if outfit is None:
+            return
+        raw,meshes,maps=outfit
+        # The upper cuffs follow the ear joint. Drops pivot at the lobe.
+        hinges=_expansion_hinges(raw,p.worlds,part)
+    elif style is not None and part==170+style[0]:
+        model,tone=style
+        raw = fetch(f'R_G1M[CC_ACC_{model:04d}]')
+        maps=[_texture(fetch,model,tone)]
+        meshes=_meshes(raw)
+        hinges=_hinges(raw,p.worlds)
+    else:
         p.warnings.append('Unsupported ear accessory was omitted.')
         return
-    model,tone=style
-    raw = fetch(f'R_G1M[CC_ACC_{model:04d}]')
-    texture = _texture(fetch,model,tone)
-    for mesh,(pose,pivot) in zip(_meshes(raw),_hinges(raw,p.worlds),strict=True):
-        xyz,faces,normal,uv,_ = mesh
+    placement=p.data[0x921]
+    for i,(mesh,(pose,pivot)) in enumerate(zip(meshes,hinges,strict=True)):
+        if (placement==1 and pivot[0]<0) or (placement==2 and pivot[0]>0):
+            continue
+        xyz,faces,normal,uv = mesh[:4]
+        texture=maps[i%len(maps)]
         # Pose the hinge about the ear post rather than a fixed screen point.
         # The free rotation is a portrait approximation, not a physics replay.
-        angle = np.deg2rad(-40.*np.sign(pivot[0]))
+        angle = np.deg2rad(-40.*np.sign(pivot[0])) if part<200 else 0.
         si, co = np.sin(angle), np.cos(angle)
         turn = np.array([[co,0.,si],[0.,1.,0.],[-si,0.,co]], np.float32)
         rot = pose[:3,:3] @ turn

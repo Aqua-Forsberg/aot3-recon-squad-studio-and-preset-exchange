@@ -1,4 +1,4 @@
-"""Render the neutral hero jacket and hood directly in the portrait camera."""
+"""Render the creator's upper outfit directly in the portrait camera."""
 import struct
 import zlib
 import numpy as np
@@ -57,6 +57,19 @@ def _surfaces(data, ids, with_tangent=False):
         n,bits,_=struct.unpack_from('<3I',indices,p)
         tris.append((p+12,bits,n))
         p=(p+12+n*(bits//8)+3)&~3
+    # Resolve attributes per stream. Garments can have multiple vertex
+    # colors, even on adjacent surfaces with the same stride.
+    formats,count=sections[5]
+    layouts={}
+    p=0
+    for _ in range(count):
+        streams,stream,fields=struct.unpack_from('<3I',formats,p)
+        p+=12
+        if streams!=1 or fields>32 or p+8*fields>len(formats):
+            raise ValueError('Invalid garment layout')
+        layouts[stream]={role:(offset,kind) for _,offset,kind,role in
+                         struct.iter_unpack('<4H',formats[p:p+8*fields])}
+        p+=8*fields
     for key in ids:
         if key>=npieces:
             raise ValueError('Unknown uniform part')
@@ -64,12 +77,17 @@ def _surfaces(data, ids, with_tangent=False):
         start,n,at,length=part[10:]
         vo,stride,vc=verts[part[1]]
         to,width,tc=tris[part[7]]
-        if (stride not in (44,60) or width!=16 or length%3 or start+n>vc or at+length>tc
+        if (stride not in (36,40,44,48,52,56,60,64,68) or width!=16 or length%3 or start+n>vc or at+length>tc
                 or not 1<=n<20000 or not 3<=length<100000):
             raise ValueError('Invalid uniform surface')
         vo+=start*stride
         xyz=np.ndarray((n,3),'<f4',buffer=vertices,offset=vo,strides=(stride,4))
-        normals=np.ndarray((n,3),'<f2',buffer=vertices,offset=vo+stride-24,strides=(stride,2))
+        layout=layouts.get(part[1],{})
+        normal_offset,kind=layout.get(3,(-1,None))
+        if (kind!=11 or normal_offset+8>stride or layout.get(5)!=(stride-12,10)
+                or (with_tangent and layout.get(6)!=(stride-8,11))):
+            raise ValueError('Unsupported garment vertex layout')
+        normals=np.ndarray((n,3),'<f2',buffer=vertices,offset=vo+normal_offset,strides=(stride,2))
         uv=np.ndarray((n,2),'<f2',buffer=vertices,offset=vo+stride-12,strides=(stride,2))
         faces=np.frombuffer(indices,'<u2',length,to+2*at).reshape(-1,3).astype('i')-start
         if (faces.max()>=n or faces.min()<0 or not np.isfinite(xyz).all() or
@@ -110,10 +128,34 @@ def _mip(raw,occ=False):
 
 
 def _fabric(fetch,mat,side=1):
-    albedo=_mip(fetch(mat))[:,:,:3].mean(axis=2,dtype='f')
-    occ=_mip(fetch(mat+'_o'),True)
-    normal=_mip(fetch(mat+'_n'))
-    hood=mat=='hood'
+    hood=not mat.startswith(('jacket','trim'))
+    if mat=='straps':
+        def atlas(kind):
+            source='M0100HeroM' if kind=='occ' else 'M0000Eren'
+            raw=fetch(f'R_G1T[MPR_Rumble_Character_{source}_backparts1_kids{kind}]')
+            code=4 if kind=='occ' else 1
+            if (raw[:8]!=b'GT1G6600' or raw[37:39]!=bytes([0x58+code,0x99])
+                    or struct.unpack_from('<II',raw,236)!=(len(raw)-43688,43688)):
+                raise ValueError('Unsupported strap material')
+            return np.asarray(Image.frombytes('L' if code==4 else 'RGBA',(256,256),
+                              raw[-43688:-10920],'bcn',(code,f'BC{code}')))
+        albedo=atlas('alb')[:,:,:3].mean(axis=2,dtype='f')
+        occ=atlas('occ')
+        normal=atlas('nmh')
+    elif hood and mat!='hood':
+        name='M0100HeroM_'+mat
+        def texture(kind):
+            source=name
+            if mat=='shirts1':
+                source={'nmh':'EV0012HansRollup_shirts1','occ':'M0008Sasha_shirts1'}.get(kind,name)
+            return fetch(f'R_G1T[MPR_Rumble_Character_{source}_kids{kind}]')
+        albedo=_mip(texture('alb'))[:,:,:3].mean(axis=2,dtype='f')
+        occ=_mip(texture('occ'),True)
+        normal=_mip(texture('nmh'))
+    else:
+        albedo=_mip(fetch(mat))[:,:,:3].mean(axis=2,dtype='f')
+        occ=_mip(fetch(mat+'_o'),True)
+        normal=_mip(fetch(mat+'_n'))
     if hood:
         tone=(albedo/106).clip(.19,1.55)*(.46+.54*(occ/255.))
     else:
@@ -146,17 +188,59 @@ def _fabric(fetch,mat,side=1):
     return frame
 
 
-def jacket(c,p,fetch):
+# Each top has a full mesh and a fitted version for use under the jacket.
+# Female and male models have different surface orderings.
+_TOPS = (
+    ('shirts1',     ((24,25),(28,29)), ((18,19),(22,23))),
+    ('roundcollar1',((32,),(35,)),     ((26,),(29,))),
+    ('hood',        ((38,39,40),(43,44,45)), ((32,33,34),(37,38,39))),
+    ('turtleneck1', ((48,),(51,)),     ((42,),(45,))),
+    ('hoodie2',     ((53,55,56),(58,60,61)), ((47,49,50),(52,54,55))),
+)
+
+
+def _fit(xyz,p):
+    # Frame the face at constant resolution. Vary the shoulders around the
+    # collar so head size changes the silhouette without moving the eyes,
+    # earrings or the joint between the chin and the neck.
+    scale=1./(1.+.18*np.clip(p(2),-.6,.4))
+    weight=np.clip((146.-xyz[:,1:2])/7.,0.,1.)
+    build=np.clip(p(1),-1.,1.)
+    factors=scale*np.array([1.+.085*build,1.,1.+.05*build])
+    pivot=np.array([0.,144.,-1.8])
+    return xyz+(xyz-pivot)*(factors-1.)*weight
+
+
+def jacket(c,p,fetch,*,cape=False):
     from neckwear import draw_neckwear
+    from accessories import draw_accessories
     draw_neckwear(c,p,fetch)
     female=p.female
     body=fetch('hero'+str(female))
-    for parts,mat,base in [
-            ((37,38,39) if female else (43,44,45),'hood',p.color(177)),
+    top=p.data[0x908]
+    if top>=len(_TOPS) or p.data[0x969]:
+        p.warnings.append('Special outfit uses a standard portrait top.')
+        if top>=len(_TOPS):
+            top=2
+    coat=p.data[0x904]&1
+    mat,male,woman=_TOPS[top]
+    layers=[((woman if female else male)[coat],mat,p.color(177))]
+    straps=((20,24),(27,30),(35,40),(43,46),(51,56)) if female else (
+            (22,26),(30,33),(36,41),(46,49),(52,57))
+    layers.append(((straps[top][coat],),'straps',p.color(171)))
+    if coat:
+        layers.extend([
             ((59,) if female else (64,),'trim'+str(female),p.color(170)),
-            ((60,) if female else (65,),'jacket'+str(female),p.color(170))]:
+            ((60,) if female else (65,),'jacket'+str(female),p.color(170))])
+    if cape:
+        layers.append(((72,74) if female else (77,79),'manteau1',p.color(178)))
+    for parts,mat,base in layers:
         shader=_fabric(fetch,mat,c.side)
         for xyz,faces,n,uv,t in _surfaces(body,parts,with_tangent=True):
-            c.draw(xyz,faces,base+7,uv=uv,shader=shader(n,t))
-    from accessories import draw_accessories
-    draw_accessories(c,p,fetch,body)
+            c.draw(_fit(xyz,p),faces,base+7,uv=uv,shader=shader(n,t))
+    if cape:
+        for xyz,faces,n,uv in _surfaces(body,(73,) if female else (78,)):
+            glint=np.clip(n@c.view,0.,1.)**6
+            c.draw(_fit(xyz,p),faces,np.array([102,100,88])+glint[:,None]*130)
+    else:
+        draw_accessories(c,p,fetch,body)

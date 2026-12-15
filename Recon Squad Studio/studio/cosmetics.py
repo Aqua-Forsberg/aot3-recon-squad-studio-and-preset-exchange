@@ -62,25 +62,43 @@ class Cosmetics:
         p=self.p
         x,y,z=xyz.T
         if self.eye is not None:
-            m=(abs(y-155.25)<3.3)&(z>5.)&(abs(x)<7)
-            if m.any():
-                # Normalize to curved lids. The outer and inner corners
-                # follow the facial sliders even when eye height changes.
-                a,b=p.lids[-1]
-                dx=-np.abs(x[m])
-                top=np.interp(dx,a[:,0],a[:,1])
-                bottom=np.interp(dx,b[:,0],b[:,1])
-                t=(dx-a[-1,0])/(a[0,0]-a[-1,0])
+            for sign,(upper,lower) in p.lids.items():
+                # Extreme eye shapes can double back in X at the tear
+                # duct. Use the ordered span of each lid, and blend
+                # the two halves of the mask through the opening.
+                inner,outer = sign*upper[[-1,0],0]
+                width=max(.25,outer-inner)
+                t=(sign*x-inner)/width
+                m=(sign*x>0)&(t>-.53)&(t<1.53)&(z>3.)
+                if not m.any():
+                    continue
+                t=t[m]
                 k=t.clip(0,1)
-                ht=4*k*(1.-k)
-                dy=y[m]
-                sy=np.where(dy>=(top+bottom)*.5,
-                            139-22*k-10*ht-24*(dy-top),
-                            139-22*k+20*ht-23*(dy-bottom))
-                w=_lookup(self.eye,94-34*t,sy)*np.clip(1.-1.9*np.abs(t-k),0,1)
+                knots=np.linspace(0,1,len(upper))
+                def border(lid):
+                    heights=lid[::-1,1]
+                    smooth=heights.copy()
+                    smooth[1:-1]=.25*heights[:-2]+.5*heights[1:-1]+.25*heights[2:]
+                    return np.interp(k,knots,smooth)
+                top,bottom=border(upper),border(lower)
+                # Reduce the warp at the corners where the two lid
+                # contours meet. This also keeps wide shadow continuous.
+                arch=4*k*(1.-k)
+                center=(top+bottom)*.5
+                opening=np.maximum(0.,top-bottom)
+                dy=y[m]-center
+                sy=139.-22*k+5*arch-23.5*dy
+                sy+=np.clip(2*dy/(opening+.55),-1,1)*(11.75*opening-15*arch)
+                fade=np.clip(1.-1.9*np.abs(t-k),0,1)
+                fade*=np.clip((z[m]-3.)/2.,0,1)*np.clip(sign*x[m]/.8,0,1)
+                w=_lookup(self.eye,94-34*t,sy)*fade
                 rgb[m]+=(self.eye_tint-rgb[m])*(w*.61*p(110))[:,None]
         if self.cheek is not None:
-            m=(abs(y-152.)<6)&(z>3.)
+            # Keep the full footprint of a rotated blush. Ease it out at
+            # the rim of the facial UV island, including the ear seam.
+            edge=np.clip((.29-np.abs(u-.5))/.065,0,1)
+            edge*=np.clip((.604-v)/.065,0,1)*np.clip((v-.12)/.08,0,1)
+            m=edge>0
             if m.any():
                 # Position is stored in fractions of the face UV map.
                 # Reflect each cheek in its own local frame before rotation.
@@ -90,7 +108,7 @@ class Cosmetics:
                 size=1.+.69*p(117)
                 sx=128+83*(co*a-si*b)/(.077*size*(1.+.70*p(118)))
                 sy=155+78*(si*a+co*b)/(.083*size*(1.+.70*p(119)))
-                w=_lookup(self.cheek,sx,sy)*self.strength
+                w=_lookup(self.cheek,sx,sy)*self.strength*edge[m]
                 rgb[m]+=(self.cheek_tint-rgb[m])*(.78*w)[:,None]
 
     def lipstick(self,t,dy,width):
@@ -105,4 +123,3 @@ class Cosmetics:
         gloss=np.exp(-((dy+.19)/.10)**2-(t/.49)**2)
         gloss*=np.clip(.77-_lookup(roughness,u,v)+light,0.,1.)*alpha
         return alpha,gloss
-

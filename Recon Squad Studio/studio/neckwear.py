@@ -71,6 +71,9 @@ def draw_neckwear(c,p,fetch):
     style = _STYLE.get(p.data[0x8ff])
     if p.data[0x8ff]==255:
         return
+    if p.data[0x914]==204:
+        from accessories import draw_choker
+        return draw_choker(c,p,fetch)
     if style is None or p.data[0x914]!=170+style[0]:
         p.warnings.append('Unsupported neck accessory was omitted.')
         return

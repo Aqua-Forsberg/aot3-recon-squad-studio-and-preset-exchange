@@ -84,9 +84,8 @@ def _pose(data, p):
                              (worlds[joints] @ bind).astype('f')[ids//3,:3])
         # Blend the same neutral mouth pose used for the face into the
         # upper lip, leaving the chin and sideburns in the creator pose.
-        y, z = xyz[:,1], xyz[:,2]
-        oral = (np.clip((151-y)*.9,0,1)*np.clip((z-4)*.5,0,1)
-                * np.clip((y-145.8)*.72,0,1))
+        from expression import closure_weight
+        oral = closure_weight(xyz)
         transform = skin(rest)
         transform += (skin(closed)-transform)*oral[:,None,None]
         def rotate(v):
@@ -131,7 +130,7 @@ def draw_beard(c, p, fetch):
         if atlas not in maps:
             maps[atlas] = _texture(fetch(f'R_G1T[MPR_Rumble_Character_CCBEARD_base{atlas:03d}_kidsalb]'))
         alpha, value = maps[atlas]
-        color = np.maximum(12., p.color(84 if p.data[0x904] & 2 else 86))
+        color = np.maximum(12., p.color(84 if p.data[0x91c] & 2 else 86))
         if atlas == 1:
             depth, behind = c.depth.copy(), c.color.copy()
         for xyz, faces, normal, uv, tangent in _pose(model, p):

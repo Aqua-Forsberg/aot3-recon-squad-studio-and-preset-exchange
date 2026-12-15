@@ -21,6 +21,7 @@ PLUGIN = Path('plugins/ScoutLooks.dll')
 CONFIG = Path('aot3mods/ScoutLooks/scouts.bin')
 NAMES = CONFIG.with_name('names.bin')
 MIRRORS = CONFIG.with_name('mirrors.bin')
+CAPES = CONFIG.with_name('capes.bin')
 ROUTES = CONFIG.with_name('portraits.bin')
 PORTRAIT_PATHS = (ROUTES, *portrait_pack.PATHS)
 CAP = Path('asset/archive/z_ReconSquad99.arc')
@@ -134,7 +135,7 @@ def write_mod(game, changes):
     game = Path(game).resolve()
     for part, (old, new) in changes.items():
         dest = game / part
-        if part not in (PLUGIN, CONFIG, NAMES, MIRRORS, CAP, *PORTRAIT_PATHS) or dest.resolve() != dest or read(dest) != old:
+        if part not in (PLUGIN, CONFIG, NAMES, MIRRORS, CAPES, CAP, *PORTRAIT_PATHS) or dest.resolve() != dest or read(dest) != old:
             raise ValueError(f'Unexpected destination or changed file at {part}')
     backup = game / 'aot3mods/ScoutLooks/backups' / datetime.now().strftime('%Y%m%d-%H%M%S-%f')
     if backup.resolve() != backup:
@@ -186,6 +187,10 @@ class Project:
         saved = mirror.decode(self.before_mirrors) if self.before_mirrors is not None else {}
         self.mirrors = mirror.matching(saved, self.looks)
         self.initial_mirrors = self.mirrors.copy()
+        self.before_capes = read(self.game / CAPES)
+        saved = mirror.decode(self.before_capes, mirror.CAPE_MAGIC) if self.before_capes is not None else {}
+        self.capes = mirror.matching(saved, self.looks)
+        self.initial_capes = self.capes.copy()
         self.before_portraits = {path:read(self.game / path) for path in PORTRAIT_PATHS}
         self.initial_auto = self.auto_portraits = self.before_portraits[ROUTES] is not None
         self.skipped = {}
@@ -205,25 +210,34 @@ class Project:
     @property
     def dirty(self):
         return (self.looks != self.initial or self.names != self.initial_names
-                or self.mirrors != self.initial_mirrors
+                or self.mirrors != self.initial_mirrors or self.capes != self.initial_capes
                 or self.auto_portraits != self.initial_auto)
 
     def other_side(self, scout):
         return self.mirrors.get(profiles.key(scout)) == scout['visual']
 
+    def show_cape(self, scout):
+        return self.capes.get(profiles.key(scout)) == scout['visual']
+
     def set_other_side(self, serial, enabled):
+        self.set_portrait(serial, enabled, self.show_cape(self.by_id[serial]))
+
+    def set_portrait(self, serial, other_side, cape):
         scout = self.by_id[serial]
         if not self.assigned(scout):
             raise ValueError('Assign a saved look before changing the portrait.')
-        updated = self.mirrors.copy()
         key = profiles.key(scout)
-        if enabled:
-            updated[key] = scout['visual']
-        else:
-            updated.pop(key, None)
-        self.remember(self.looks, mirrors=updated)
+        def selected(entries, enabled):
+            updated = entries.copy()
+            if enabled:
+                updated[key] = scout['visual']
+            else:
+                updated.pop(key, None)
+            return updated
+        self.remember(self.looks, mirrors=selected(self.mirrors, other_side),
+                      capes=selected(self.capes, cape))
 
-    def preview(self, scout, *, other_side=None):
+    def preview(self, scout, *, other_side=None, cape=None):
         """Cache each model view separately for the dialog and game textures."""
         value = self.assigned(scout)
         if not value:
@@ -231,12 +245,14 @@ class Project:
         look = value[2]
         if other_side is None:
             other_side = self.other_side(scout)
-        key = (look, other_side)
+        if cape is None:
+            cape = self.show_cape(scout)
+        key = (look, other_side, cape)
         if key not in self._icons:
             warnings = []
             try:
                 from portrait import generate
-                icon = generate(self.game, look, warnings=warnings, other_side=other_side)
+                icon = generate(self.game, look, warnings=warnings, other_side=other_side, cape=cape)
             except ImportError as e:
                 raise ValueError('Portraits require the full Mod Loader runtime with NumPy and Pillow. '
                                  'Use Open Recon Squad Studio.cmd in the game folder.') from e
@@ -245,11 +261,13 @@ class Project:
             self._icons[key] = (icon, tuple(dict.fromkeys(warnings)))
         return self._icons[key][0]
 
-    def preview_warnings(self, scout, *, other_side=None):
+    def preview_warnings(self, scout, *, other_side=None, cape=None):
         if other_side is None:
             other_side = self.other_side(scout)
+        if cape is None:
+            cape = self.show_cape(scout)
         value = self.assigned(scout)
-        item = self._icons.get((value[2], other_side)) if value else None
+        item = self._icons.get((value[2], other_side, cape)) if value else None
         return item[1] if item else ()
 
     def _plan_portraits(self, changes, progress):
@@ -335,21 +353,24 @@ class Project:
     def unmatched(self):
         return self._stale(self.looks) | self._stale(self.names)
 
-    def remember(self, updated, names=None, mirrors=None):
+    def remember(self, updated, names=None, mirrors=None, capes=None):
         if names is None:
             names = self.names
         mirrors = mirror.matching(self.mirrors if mirrors is None else mirrors, updated)
-        if updated == self.looks and names == self.names and mirrors == self.mirrors:
+        capes = mirror.matching(self.capes if capes is None else capes, updated)
+        if (updated == self.looks and names == self.names and mirrors == self.mirrors
+                and capes == self.capes):
             return
         profiles.encode(updated)
         aliases.encode(names)
         mirror.encode(mirrors)
-        self.undo.append((self.looks, self.names, self.mirrors))
-        self.looks, self.names, self.mirrors = updated, names, mirrors
+        mirror.encode(capes, mirror.CAPE_MAGIC)
+        self.undo.append((self.looks, self.names, self.mirrors, self.capes))
+        self.looks, self.names, self.mirrors, self.capes = updated, names, mirrors, capes
 
     def undo_last(self):
         if self.undo:
-            self.looks, self.names, self.mirrors = self.undo.pop()
+            self.looks, self.names, self.mirrors, self.capes = self.undo.pop()
 
     def assign(self, serials, slot):
         if slot not in self.slots:
@@ -380,6 +401,11 @@ class Project:
         blob = Path(source).read_bytes()
         if blob.startswith(aliases.MAGIC):
             self.remember(self.looks, aliases.decode(blob))
+        elif blob.startswith(mirror.CAPE_MAGIC):
+            saved = mirror.decode(blob, mirror.CAPE_MAGIC)
+            if mirror.matching(saved, self.looks) != saved:
+                raise ValueError('Restore the matching scout appearances before restoring cape settings.')
+            self.remember(self.looks, capes=saved)
         elif blob.startswith(mirror.MAGIC):
             saved = mirror.decode(blob)
             if mirror.matching(saved, self.looks) != saved:
@@ -416,8 +442,12 @@ class Project:
         if active or self.dirty or PLUGIN in changes:
             if read(self.game / CONFIG) != self.before or read(self.game / NAMES) != self.before_names:
                 raise ValueError('Another session changed the assignments. Reload first.')
-            if read(self.game / MIRRORS) != self.before_mirrors:
+            if (read(self.game / MIRRORS) != self.before_mirrors
+                    or read(self.game / CAPES) != self.before_capes):
                 raise ValueError('Another session changed the portrait settings. Reload first.')
+        if self.capes != self.initial_capes:
+            new = mirror.encode(self.capes, mirror.CAPE_MAGIC) if self.capes else None
+            changes[CAPES] = (self.before_capes, new)
         if self.mirrors != self.initial_mirrors:
             new = mirror.encode(self.mirrors) if self.mirrors else None
             changes[MIRRORS] = (self.before_mirrors, new)
@@ -456,12 +486,14 @@ class Project:
         if NAMES in changes:
             self.before_names = changes[NAMES][1]
             self.initial_names = self.names.copy()
+        if CAPES in changes:
+            self.before_capes = changes[CAPES][1]
+            self.initial_capes = self.capes.copy()
         if MIRRORS in changes:
             self.before_mirrors = changes[MIRRORS][1]
             self.initial_mirrors = self.mirrors.copy()
-        if CONFIG in changes or NAMES in changes or MIRRORS in changes:
+        if CONFIG in changes or NAMES in changes or MIRRORS in changes or CAPES in changes:
             self.undo.clear()
         if CAP in changes:
             self.cap = changes[CAP][1]
         return result
-

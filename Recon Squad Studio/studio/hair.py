@@ -127,7 +127,22 @@ def _texture(raw, kind):
     return mip
 
 
-def _maps(raw, fetch=None, prefix=None):
+# Material bindings are independent of the mesh number. Some cuts reuse
+# only the normal or occlusion field of another cut.
+_SHARED = {
+    'alb': {31:1, 53:52},
+    'occ': {2:1, 11:8, 17:6, 21:1, 27:1, 31:1, 53:52},
+    'nmh': {2:1, 3:1, 8:1, 11:1, 16:1, 17:6, 27:1, 29:15, 31:1, 53:52},
+}
+
+
+def _material(index, kind):
+    number = _SHARED[kind].get(index+1, index+1)
+    texture = 'dlc_hair0001' if index == 55 else f'hair{number:04d}'
+    return f'R_G1T[MPR_Rumble_Character_CCHAIR_{texture}_kids{kind}]'
+
+
+def _maps(raw, fetch=None, index=None):
     mip = _texture(raw,'alb')
     alpha = mip[:, :, 0].astype(np.float32)/255
     solid = alpha > .56
@@ -139,7 +154,7 @@ def _maps(raw, fetch=None, prefix=None):
     if fetch is not None:
         for kind in ('occ','nmh'):
             try:
-                data = fetch(prefix+kind+']')
+                data = fetch(_material(index,kind))
             except KeyError:
                 continue
             field = _texture(data,kind)
@@ -254,19 +269,26 @@ def hairstyle(fetch, look):
     return tuple(_meshes(fetch(f'R_G1M[{model}]')))
 
 
-def draw_hair(fetch, look, draw, meshes=None):
+def _cape_clearance(xyz):
+    # Let long locks fall over the cloth below the jaw. Keep roots and
+    # the attachment above each shoulder in the original bind pose.
+    x,y,z=xyz.T
+    drop=np.clip((146.-y)/7.,0.,1.)
+    forward=np.clip((z+4.)/5.,0.,1.)
+    shift=drop*drop*(3.-2.*drop)
+    return xyz+np.column_stack((shift*np.tanh(x/4.)*.55,
+                               shift*forward*.65,
+                               shift*(forward*5.7-2.0)))
+
+
+def draw_hair(fetch, look, draw, meshes=None, *, cape=False):
     """Draw into the same depth buffer as the face. The saved ID is zero based."""
     if meshes is None:
         meshes = hairstyle(fetch,look)
     if not meshes:
         return
     index = look[0x8f9]
-    # 31 and 53 have no separate albedo in this build. Use related strand
-    # masks while still keeping the actual selected geometry.
-    number = {31: 32, 53: 52}.get(index+1, index+1)
-    texture = 'dlc_hair0001' if index == 55 else f'hair{number:04d}'
-    prefix = f'R_G1T[MPR_Rumble_Character_CCHAIR_{texture}_kids'
-    alpha, value = _maps(fetch(prefix+'alb]'),fetch,prefix)
+    alpha, value = _maps(fetch(_material(index,'alb')),fetch,index)
     color = _color(look, 84)
     # Ease contrast on pale dyes so highlights keep individual fibers.
     silver = np.clip((color.max()-128)/66.,0,1)
@@ -280,6 +302,8 @@ def draw_hair(fetch, look, draw, meshes=None):
     if blend:
         depth, behind = canvas.depth.copy(), canvas.color.copy()
     for j, (xyz, faces, normal, uv, tangent) in enumerate(meshes):
+        if cape and xyz[:,1].min()<146.:
+            xyz=_cape_clearance(xyz)
         if angle or side < 0:
             xyz, normal, tangent = xyz @ turn.T, normal @ turn.T, tangent @ turn.T
         # These full-detail models have a visible solid hair tie (material

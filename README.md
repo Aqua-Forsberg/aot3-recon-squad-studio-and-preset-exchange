@@ -4,13 +4,23 @@ Two Windows tools for custom characters in *Attack on Titan 3*. Recon Squad Stud
 
 [Downloads and release notes](https://github.com/Aqua-Forsberg/aot3-recon-squad-studio-and-preset-exchange/releases) · [Studio guide](Recon%20Squad%20Studio/START%20HERE.txt) · [Preset Exchange guide](AOT3%20Preset%20Exchange/START%20HERE.txt)
 
-## Recon Squad Studio 1.3.1
+[Stable release 1.3.1](https://github.com/Aqua-Forsberg/aot3-recon-squad-studio-and-preset-exchange/releases/tag/v1.3.1) · [Studio 1.3.2 beta 4](https://github.com/Aqua-Forsberg/aot3-recon-squad-studio-and-preset-exchange/releases/tag/v1.3.2-beta-4)
+
+## Recon Squad Studio
 
 Each recruit keeps a copy of the assigned preset. A single preset slot can supply a whole squad, one design at a time. Replacing the design in that slot leaves existing scouts unchanged.
 
 - **Names** can be changed independently of appearance. The roster displays full names. Overhead labels, the deployment map, conversations and mission callouts use first names.
 - **Portraits** are rendered from the assigned look and the game's character creator assets. The preview shows both the full portrait and the minimap icon. **Show other side** switches the camera to reveal details such as an earring, scar or braid.
 - **Recon Squad 99** optionally raises the recruitment limit from 50 to 99. The deployment limit stays the same. Back up the save before exceeding 50 recruits and keep the cap installed for that save.
+
+### Portrait changes in 1.3.2 beta 4
+
+Studio renders lips against the shape of the mouth and blends the skin shading across the jaw and neck. Scars, face paint and makeup follow the curves of the face. Eyebrows and facial hair use their own saved color settings.
+
+Portraits also use the selected top, jacket, goggles and earring placement. In **Preview portrait**, choose **Show cape** to use the scout’s saved cape color. The cape covers the goggles and part of the collar. Choose **Stage portrait** to keep the cape and camera settings for that scout.
+
+To refresh existing portraits, select **Automatic portraits** and choose **Apply mod** with the game closed. Studio uses each recruit’s stored copy, even if the original preset slot has since been reused.
 
 ## Preset Exchange 1.0
 
@@ -23,7 +33,7 @@ The Steam demo supports export. The [demo setup](AOT3%20Preset%20Exchange/START%
 1. Close the game and install the [full AOT3 Mod Loader package](https://aot3-ai-companions-docs.pages.dev/install/) beside `AOT3.exe`. The launchers use its Python runtime with Tk, NumPy and Pillow.
 2. Extract the combined download or either individual tool beside `AOT3.exe`. For an upgrade, replace the tool folders and keep `aot3mods` and `plugins` in place.
 3. Run `Open Recon Squad Studio.cmd` or `Open Preset Exchange.cmd` and select the intended save. Manual saves and autosaves can contain different presets.
-4. In Studio, choose **Apply mod** once after upgrading to install ScoutLooks 1.3.1. Existing names, portraits and appearance assignments carry over. Restart the game after applying changes.
+4. In Studio, choose **Apply mod** once after upgrading to install ScoutLooks 1.3.1. Existing names and appearance assignments carry over. Restart the game after applying changes.
 
 ## How it works
 
@@ -39,6 +49,8 @@ The Steam demo supports export. The [demo setup](AOT3%20Preset%20Exchange/START%
 
 [`portrait.py`](Recon%20Squad%20Studio/studio/portrait.py) poses the character's head, hair and accessories and renders a transparent 256 px portrait. [`portraits.py`](Recon%20Squad%20Studio/studio/portraits.py) assigns texture slots. [`portrait_pack.py`](Recon%20Squad%20Studio/studio/portrait_pack.py) builds the loader's portrait pack and resource index. [`scout_hud.h`](Recon%20Squad%20Studio/source/scout_hud.h) selects the assigned portrait in the game UI.
 
+[`expression.py`](Recon%20Squad%20Studio/studio/expression.py) closes the mouth in a neutral pose and fits the lip texture to the resulting surface. [`marks.py`](Recon%20Squad%20Studio/studio/marks.py) places face paint on the posed head. [`uniform.py`](Recon%20Squad%20Studio/studio/uniform.py) selects clothing meshes for the saved top and jacket. Studio stores the camera and cape choices in `mirrors.bin` and `capes.bin` alongside the scout assignments.
+
 ### Save handling
 
 Studio reads the roster and presets and writes changes to mod files. Preset Exchange edits the appearance data in `00000003.bin`. [`exchange.py`](AOT3%20Preset%20Exchange/exchange/exchange.py) validates each design and checks the written appearance against the imported values. [`savecodec.py`](AOT3%20Preset%20Exchange/exchange/savecodec.py) rebuilds the appearance data while preserving the other slots.
@@ -47,15 +59,17 @@ Studio reads the roster and presets and writes changes to mod files. Preset Exch
 
 The tools target the Steam Windows x64 builds listed in the setup guides. ScoutLooks verifies the game build and checks each group of game calls before enabling a feature.
 
-Studio uses eleven spare portrait slots first. Larger sets can reuse textures shared with other saves or recruits added later. Reapply after roster changes. Some DLC accessories and scripted portraits use unsupported assets. The portrait renderer uses its own neutral expression and lighting.
+Studio uses eleven spare portrait slots first. Larger sets can reuse textures shared with other saves or recruits added later. Reapply after roster changes. Some DLC accessories and scripted portraits use unsupported assets. The portrait renderer uses a neutral expression and fixed lighting. Shoulder proportions and accessory placement are approximate. Long hair can overlap a cape, and special outfits can fall back to a standard top.
 
 ## Building ScoutLooks
 
 The [build guide](Recon%20Squad%20Studio/source/BUILD.txt) covers the Zig 0.13.0 compiler command, plug-in modules and SHA-256 verification. The editors run from the Python files in their respective tool folders.
 
-### SHA-256 for version 1.3.1
+### SHA-256 for 1.3.2 beta 4
 
 | File | SHA-256 |
 | --- | --- |
-| `AOT3-Recon-Squad-Studio-and-Preset-Exchange-1.3.1.zip` | `17b40e9f30ae667a958a9feb4f3528ec9657905d275dd10834ed19c275e4533d` |
+| `AOT3-Recon-Squad-Studio-and-Preset-Exchange-1.3.2-beta-4.zip` | `3989132afe9c277656f408c93e43099e0012fdc6434b657950f2a0aceb7ee674` |
+| `Recon-Squad-Studio-1.3.2-beta-4.zip` | `0ce4b2d8efcf25399529c0f6d2565f5c0c41a21c07611838b157d7551ad56c21` |
+| `AOT3-Preset-Exchange-1.0.zip` | `0d71f95e776f856c5749c33583ddc44c2ffe007d9b51e06e3f70773b899b6a8e` |
 | `ScoutLooks.dll` | `4d025020e8f020822fab93d44e53d8d7c212cd2619f2c71690e4add0de23da64` |

@@ -1,9 +1,19 @@
-RECON SQUAD STUDIO 1.3.1
+RECON SQUAD STUDIO 1.3.2 beta 4
 A.O.T. 3  /  Steam  /  Windows x64
 
 Recon Squad Studio assigns custom names, appearances and portraits to
 recruited scouts. Each scout keeps a copy of the selected preset. Reusing
 the same slot for another character leaves earlier assignments intact.
+
+PORTRAIT UPDATE
+
+Portraits follow the saved top, jacket, goggles, ear placement, brow
+and facial hair colors. A scout can wear a cape in the portrait using
+the saved cape color. The game plug-in remains at version 1.3.1.
+
+To update existing icons, load the roster, select Automatic portraits
+and choose Apply mod. Studio rebuilds the icons from the stored copies.
+Assign copy replaces a stored appearance with the current preset.
 
 INSTALLATION AND UPDATES
 
@@ -72,8 +82,9 @@ PORTRAITS
 2. Show other side moves the camera to the opposite cheek. Both angles
    use the same scale and keep the portrait facing the same direction.
    This can reveal a scar, earring or braid hidden on the far side.
-   Stage portrait saves the angle for that scout. The 3D model stays
-   unchanged.
+   Show cape covers the goggles and part of the collar. It starts off.
+   Choose Stage portrait to keep both settings for this scout. These
+   options affect the portrait only.
 
 3. Under In-game portraits, select Automatic portraits and choose Apply
    mod. Studio renders portraits using character models and textures
@@ -82,11 +93,12 @@ PORTRAITS
 
 4. To disable the override, choose Original portraits and Apply mod.
 
-The portrait renderer uses the saved facial sliders, hair, eye colors,
-makeup, marks, facial hair and supported accessories. Studio uses a
-neutral expression and its own lighting and uniform pose. Some DLC
-accessories are unsupported. Preview and Apply mod report known missing
-options. Scripted scenes can use separate portrait art.
+Portraits use a neutral pose, fixed lighting and a close crop. Shoulder
+proportions, fabric, accessory fit and secondary skin shading are
+approximations. Long hair can hide an earring or overlap a cape. Special
+outfits can fall back to standard tops. Expansion accessories require
+their matching installation. Preview and Apply mod flag unavailable
+pieces. Scripted scenes can use separate portrait art.
 
 Studio first assigns the eleven spare portrait slots. Larger rosters may
 reuse existing textures, which can affect other saves or recruits added
@@ -115,6 +127,7 @@ to rebuild the corresponding portraits.
   aot3mods\ScoutLooks\names.bin                  custom names
   aot3mods\ScoutLooks\portraits.bin              portrait assignments
   aot3mods\ScoutLooks\mirrors.bin                camera settings
+  aot3mods\ScoutLooks\capes.bin                  cape settings
   aot3mods\files\Scout Portraits                 generated portrait files
   asset\archive\z_ReconSquad99.arc               optional recruitment cap
 

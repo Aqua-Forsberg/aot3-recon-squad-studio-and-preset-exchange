@@ -2,12 +2,13 @@
 import math
 import numpy as np
 from PIL import Image
-from raster import CA, SA, _sample
+from raster import _sample
 
 
 _RESOURCE = 'R_G1T[CharacterCreate_01_Compact_pb2warray2]'
 # Creator materials 1..6 are relief, 7..28 are paint. The menu exposes
-# paint 24..28 as 0..4 and freckles 22..23 as 5..6. Each triplet contains normal, color and mask.
+# paint 24..28 as 0..4 and freckles 22..23 as 5..6. Each triplet contains
+# a normal map, a base color plane and a mask.
 def _tile(data, kind, plane):
     if (len(data)!=15204424 or data[:8]!=b'GT1G1600' or
             data[284:287]!=b'\x83\x59\x99' or data[48]!=58 or
@@ -30,128 +31,149 @@ _LINES = (
     # switch, material, depth limit, face V, patch V, width/height scale
     (158, 1, 1., .298, .515, 2.45, 3.80),
     (90,  2, 1.2,.226, .230, 1.60, 2.65),
-    (87,  3, 1.5,.399, .750, 1.43, 2.43),
+    (87,  3, 1.5,.392, .750, 1.43, 2.85),
     (92,  4, 1., .354, .616, 1.94, 2.52),
     (94,  5, 1., .465, .180, 2.30, 2.38),
 )
 
 
+def _relief(data,kind):
+    # The green channel points up, while texture V increases down.
+    normal = _tile(data,kind,0)[:,:,:2]
+    return (normal-normal[:1,:1])*np.array([2.,-2.],'f')
+
+
+def _decal(p,row,kind,x,y):
+    # The shared face UVs put the eyes at V=.36. Estimate the creator's
+    # per-style neutral positions in that space, including the offset
+    # origins of the two scar tools. Both portrait cameras use this frame.
+    scale = _amount(p,row+4,-4.,1.)
+    size = 1.+.42*scale if scale>=0 else 2.**(.68*scale)
+    fx,fy = p(row+2),p(row+3)
+    angle = 2.*np.pi*p(row+7)
+    mirror = -1 if p.number(row+8) else 1
+    if kind in (20,21):
+        # Reflect the neutral slope with the artwork, then apply
+        # the saved rotation in turns about the mark's own center.
+        if kind==20:
+            cx,cy,rise = -5.65,154.10,8.9
+            side = 3.05*size
+            angle += mirror*(np.pi/2-.08)
+        else:
+            cx,cy,rise = -3.95,155.,6.
+            side = 3.65*size
+            angle += mirror*.55
+        # The two sides of each travel range have unequal lengths.
+        cx -= fx*((9.2+cx) if fx>=0 else (6.6-cx))
+        cy += fy*(rise if fy>=0 else (cy-145.8))
+    else:
+        cx,cy = -6.5*fx,153.7+6.6*fy
+        side = (11.8 if kind < 7 else 5.2)*size
+    co,si = np.cos(angle),np.sin(angle)
+    dx,dy = x-cx,cy-y
+    sx,sy = 1.+.56*p(row+5),1.+.56*p(row+6)
+    u = .5+mirror*(co*dx+si*dy)/(side*sx)
+    v = .5+(co*dy-si*dx)/(side*sy)
+    # Transform the slope by the transpose of the decal Jacobian.
+    return u,v,co,si,mirror/sx,1./sy
+
+
+def _paint_layers(fetch,p):
+    layers = []
+    for row in (126,136,146):
+        if p(row+9)<=0:
+            continue
+        kind = p.number(row)
+        if not 0<=kind<22:
+            p.warnings.append('Unknown face paint style was omitted.')
+            continue
+        if not layers:
+            data = fetch(_RESOURCE)
+        atlas = kind if kind>=7 else (kind+24 if kind<5 else kind+17)
+        mask = _tile(data,atlas,2)[:,:,1]
+        normal = _relief(data,atlas) if kind in (19,20,21) else None
+        # The base color plane is a uniform swatch. All paint slots
+        # store their own pigment independently of the coverage mask.
+        tint = p.color(row+1)
+        if kind in (20,21):
+            tint = np.array([59,23,18])+.36*tint
+        layers.append((row,kind,mask,normal,tint))
+    return layers
+
+
 class FaceDetails:
-    def __init__(self, shader, fetch, p, *, ear_weight=None):
-        self.ear_weight = ear_weight
+    def __init__(self,shader,fetch,p,*,ear_weight=None,paint_coords=None):
         from roots import Pigment
+        self.ear_weight = ear_weight
         self.pigment = Pigment(fetch,p)
         self.base = shader
+        self.paint_coords = paint_coords
+        self.paint = _paint_layers(fetch,p) if paint_coords is not None else []
+        self.p = p
         self.layers = []
-        for switch, kind, limit, center, offset, sx, sy in _LINES:
-            if not p.number(switch):
-                continue
-            strength = _amount(p, switch+1, 0., limit)
-            if not strength:
+        for switch,kind,limit,center,offset,sx,sy in _LINES:
+            strength = _amount(p,switch+1,0.,limit)
+            if not p.number(switch) or not strength:
                 continue
             if not self.layers:
                 atlas = fetch(_RESOURCE)
             if switch==94 and p.number(switch)==6:
                 kind=6
-            normal = _tile(atlas,kind,0)
+            normal = _relief(atlas,kind)
             shadow = 1.-_tile(atlas,kind,2)[:,:,0]
-            slope = (normal[:,:,:2]-normal[:1,:1,:2]) @ np.array([-.57,.63],'f')
-            effect = np.clip(strength*(.245*slope-.21*shadow),-.24,.10)
-            self.layers.append((effect,center,offset,sx,sy))
+            self.layers.append((normal,shadow,strength,center,offset,sx,sy))
 
     def __call__(self,rgb,u,v,i,j,k,a,b,c):
-        result = self.base(rgb,u,v,i,j,k,a,b,c)
+        # Accumulate normals before lighting, and pigments in slot order.
+        # Pigment coverage stays fixed as the light moves across the face.
+        detail = None
+        if self.layers or self.paint:
+            detail = np.zeros((len(u),3),np.float32)
+        for normal,shadow,strength,center,offset,sx,sy in self.layers:
+            tx = .5+(u-.5)*sx
+            ty = offset+(v-center)*sy
+            use = (tx>0)&(tx<1)&(ty>0)&(ty<1)&(v<.6)
+            s,t = tx[use],ty[use]
+            for axis in (0,1):
+                detail[use,axis] += .43*strength*_sample(normal[:,:,axis],s,t)
+            detail[use,2] += .21*strength*_sample(shadow,s,t)
+        paints = []
+        if self.paint:
+            pts = self.paint_coords
+            x,y = (pts[i]*a+pts[j]*b+pts[k]*c).T
+            # Fade at the scalp, neck and ear boundaries of the face UV
+            # island. A flat depth test would slice the curved temples.
+            edge = np.clip((.285-np.abs(u-.5))/.046,0,1)
+            edge *= np.clip((v-.055)/.06,0,1)*np.clip((.64-v)/.06,0,1)
+            for row,kind,mask,normal,tint in self.paint:
+                s,t,co,si,du,dv = _decal(self.p,row,kind,x,y)
+                use = (s>0)&(s<1)&(t>0)&(t<1)&(edge>0)
+                if not use.any():
+                    continue
+                ids, = np.nonzero(use)
+                s,t = s[ids],t[ids]
+                strength = self.p(row+9)*edge[ids]
+                coverage = strength*_sample(mask,s,t)
+                if normal is not None:
+                    # Keep the authored bevel outside the ink. Taper
+                    # the relief at the texture boundary before wrapping.
+                    fade = np.clip(128*np.minimum.reduce([s,t,1.-s,1.-t]),0,1)
+                    scale = .42*strength*fade
+                    nx = du*scale*_sample(normal[:,:,0],s,t)
+                    ny = dv*scale*_sample(normal[:,:,1],s,t)
+                    detail[ids,0] += co*nx-si*ny
+                    detail[ids,1] += si*nx+co*ny
+                opacity = {20:.43,21:.66}.get(kind,1.)
+                paints.append((ids,(coverage*opacity)[:,None],tint))
+        result = self.base(rgb,u,v,i,j,k,a,b,c,detail=detail)
         if self.ear_weight is not None:
             e = self.ear_weight
             weight = e[i]*a[:,0] + e[j]*b[:,0] + e[k]*c[:,0]
             ear = weight>0
             saved = result[ear]
-        for effect,center,offset,sx,sy in self.layers:
-            tx = .5+(u-.5)*sx
-            ty = offset+(v-center)*sy
-            use = (tx>0)&(tx<1)&(ty>0)&(ty<1)&(v<.6)
-            result[use] *= 1.+_sample(effect,tx[use],ty[use])[:,None]
+        for ids,alpha,tint in paints:
+            result[ids] += alpha*(tint-result[ids])
         self.pigment.shade(result,u,v)
         if self.ear_weight is not None:
             result[ear] += (saved-result[ear])*weight[ear,None]
         return result
-
-
-def draw_marks(c, fetch, p):
-    layers = [i for i in (126, 136, 146) if p(i+9) > .005]
-    if not layers:
-        return
-    data = fetch(_RESOURCE)
-    # Undo the portrait camera transform on the visible skin, before clothing,
-    # eyes, hair or jewellery. This follows the curved cheek and forehead.
-    j, i = np.nonzero(np.isfinite(c.depth))
-    scale = c.span / c.size
-    screen = c.center[0] + (i+.5-c.size/2)*scale
-    y = c.center[1] - (j+.5-c.size/2)*scale
-    depth = c.depth[j, i]
-    x = c.side*(CA*screen - SA*depth)
-    z = SA*screen + CA*depth
-    area = (z > 4.7) & (y > 145.4) & (y < 164.5)
-    j, i, x, y, screen = j[area], i[area], x[area], y[area], screen[area]
-    for row in layers:
-        kind = p.number(row)
-        if not 0 <= kind < 22:
-            p.warnings.append('Unknown face paint style was omitted.')
-            continue
-        atlas = kind if kind>=7 else (kind+24 if kind<5 else kind+17)
-        texture = _tile(data, atlas, 2)
-        magnitude = _amount(p,row+4,-4.,1.)
-        size = (1.+.42*magnitude) if magnitude>=0 else 2.**(.68*magnitude)
-        scar = kind in (20, 21)
-        if scar:
-            # The slash starts on the cheek, below the outer corner.
-            # Anchor to the posed lid so the neutral placement doesn't
-            # disappear beneath the eye and lens. Stitches start higher.
-            if kind == 20:
-                outer = p.lids[-1][1][0]
-                cx, cy = outer[0]-.22-10.7*p(row+2), outer[1]-2.25+12.*p(row+3)
-            else:
-                cx, cy = -4.5-5.8*p(row+2), 155.+5.5*p(row+3)
-            side = 3.35*size
-        else:
-            cx, cy = -6.5*p(row+2), 153.7+6.6*p(row+3)
-            side = (11.8 if kind < 7 else 5.2)*size
-        angle = np.pi*p(row+7)
-        if scar:
-            # The creator texture has a diagonal baseline. Steepen it slightly
-            # when compressed onto the visible cheek at this camera angle.
-            if kind == 20:
-                angle = -np.pi/2 - angle - .08
-            else:
-                angle -= .48 if p.number(row+8) else .08
-            if kind==21:side*=1.22
-        co, si = np.cos(angle), np.sin(angle)
-        # The eye recess can fold one thin slash onto two surfaces. Blend
-        # toward its screen projection to keep the stroke visually connected.
-        dx = x-cx
-        if scar and c.side==1:
-            # Forehead and outer cheek have different depths in profile.
-            curve = .26*min(3.,max(0.,-cx-3.5))**2 if kind == 20 else 0.
-            dx = .22*dx + .78*(screen-9.25*SA-(CA+.34)*cx+curve)
-        u = (co*dx-si*(y-cy))/(side*(1.+.56*p(row+5)))
-        v = (-si*dx-co*(y-cy))/(side*(1.+.56*p(row+6)))
-        if p.number(row+8):
-            u = -u
-        inside = (np.abs(u)<.5) & (np.abs(v)<.5)
-        u, v = u[inside]+.5, v[inside]+.5
-        mask = _sample(texture[:, :, 1],u,v)
-        rgb = c.color[j[inside],i[inside]].astype(np.float32)
-        alpha = (mask * p(row+9))[:, None]
-        if scar:
-            tint = np.array([59, 23, 18]) + .36*p.color(row+1)
-            alpha *= .43 if kind==20 else .66
-            # Shade the edges of the cut with its authored tangent relief.
-            normal = _tile(data,atlas,0)
-            slope = (normal[:,:,:2]-normal[:1,:1,:2]) @ np.array([-.57,.63],'f')
-            rgb *= 1. + (.19*p(row+9)*_sample(slope,u,v))[:,None]
-        elif kind in (0, 3, 17, 19):
-            texture = _tile(data, atlas, 1)
-            tint = 255*np.stack([_sample(texture[:, :, a], u, v) for a in range(3)],axis=1)
-        else:
-            tint = p.color(row+1)
-        c.color[j[inside],i[inside]] = np.clip(rgb+alpha*(tint-rgb), 0, 255)
