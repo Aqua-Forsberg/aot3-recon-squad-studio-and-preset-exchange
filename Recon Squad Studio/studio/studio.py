@@ -27,9 +27,11 @@ PORTRAIT_PATHS = (ROUTES, *portrait_pack.PATHS)
 CAP = Path('asset/archive/z_ReconSquad99.arc')
 BINARY = Path(__file__).with_name('ScoutLooks.dll')
 CAP_HASH = '4d81323b06045e5d32b92dea4610e512916a5969ae888fa025d14d1d69365a84'
-PLUGIN_HASH = '4d025020e8f020822fab93d44e53d8d7c212cd2619f2c71690e4add0de23da64'
+PLUGIN_HASH = 'ad943d89ed550a1b0a4661197d25d244e28a17e6a1c0943959538477d701fe98'
 # Only upgrade recognized ScoutLooks releases.
 PREVIOUS_PLUGIN_HASHES = {
+    '4d025020e8f020822fab93d44e53d8d7c212cd2619f2c71690e4add0de23da64',  # ScoutLooks 1.3.1
+    'a164666fb1e86ee536a22f2b5d48a48a9c32a72c44a210fa9a1161e789987904',  # ScoutLooks 1.3.2 skin test 1
     '5b6216d02fdac359670f2e8fae1b50a06fbb53dc67135964efdd35a341037187',  # 1.1 through 1.3
     'e0d822a70b41ff41d6d7309361ccb5bff04b2ee122c86fe06346a421fc67f7a1',  # 0.3.5 / 1.0
     'c2d004c1249273042fd0b3ec8c2a949f468c8e7b8c8b27073388eacdb15cd8e8',  # 0.3, 0.3.1

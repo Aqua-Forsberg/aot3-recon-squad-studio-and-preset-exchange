@@ -22,9 +22,9 @@ static SkinAPI skin;
 
 typedef struct {
     B *manager,*sentinel,*lock,*entry,*graph;
-    DWORD started;
+    DWORD started,playerSince,lastCheck;
     const char *phase;
-    U polls,updates;
+    U polls,updates,playerWait;
     int waiting,failed,retry;
 } SkinSlot;
 static SkinSlot skins[MAX_SCOUTS];
@@ -46,6 +46,19 @@ static B *skinOutput(B *graph){
     B *d=graph?ptr(graph,0x28):NULL;
     if(!d || !d[0x190] || !ptr(d,0x10))return NULL;
     return ptr(ptr(d,0x10),8*d[0x190]);
+}
+/* The player cache can be flagged before its scene entry and output are
+   available. Only a completed material can serve as a fallback. */
+static const char *playerSkinPending(B *m,B *cache){
+    U id=num(cache,0x58);
+    B *head=ptr(m,8);
+    if(!head || id==0xffffffff || !cache[0x1e7])return "session";
+    B *entry=skin.find(m,id);
+    if(!entry || entry==head+0x18)return "entry";
+    if(num(entry,0x14)!=SKIN_DRAWN || num(entry,0x10))return "render";
+    if(!skin.done(id))return "graphics fence";
+    B *output=skinOutput(ptr(entry,0));
+    return output && ptr(output,0x28) ? NULL : "output";
 }
 /* Two distinct materials can point at the same underlying render target.
    The native pass stores the texture for channel j at j * layerCount + i. */
@@ -147,12 +160,38 @@ static int skinRender(B *m,B *scene,B *ctrl,Preset *p,B *session){
     if(index>=total)return 0;
     U id=index+1;
     B *head=ptr(m,8),*lock=ptr(m,0x40),*rig=ptr(ctrl,0x38);
-    if(!head)return 0;
+    if(!head){
+        once(8,"Waiting for the face material list");
+        return 1;
+    }
     SkinSlot *s=skins+index;
     B *entry=skin.find(m,id);
     if(s->manager!=m || s->sentinel!=head || s->lock!=lock ||
        (s->entry && entry!=s->entry)){
         *s=(SkinSlot){.manager=m,.sentinel=head,.lock=lock};
+    }
+    /* Scene loading is shared by the entire squad. Keep controllers at
+       stage 1 until the player pass can supply a usable material. Start
+       the per-scout timeout only when the private pass can progress. */
+    B *cache=session+0x1888e8;
+    DWORD now=GetTickCount();
+    if(s->playerWait>=1800 && (DWORD)(now-s->playerSince)>=15000 &&
+       (DWORD)(now-s->lastCheck)<250)return 1;
+    const char *pending=playerSkinPending(m,cache);
+    if(pending){
+        if(!s->playerWait)s->playerSince=now;
+        s->lastCheck=now;
+        ++s->playerWait;
+        if(s->playerWait==360 || s->playerWait==1800)
+            note("Scout %u waiting for player face material (%s, %u updates, %lu ms)",
+                 num(p->id,0),pending,s->playerWait,(unsigned long)(DWORD)(now-s->playerSince));
+        return 1;
+    }
+    if(s->playerWait){
+        if(s->playerWait>=360)
+            note("Scout %u player face ready after %u updates",num(p->id,0),s->playerWait);
+        s->playerWait=0;
+        if(s->waiting && !s->failed)s->started=GetTickCount();
     }
     if(s->failed){
         if((DWORD)(GetTickCount()-s->started)<5000)return 0;
@@ -164,17 +203,10 @@ static int skinRender(B *m,B *scene,B *ctrl,Preset *p,B *session){
     }
     if(!rig || !ptr(rig,0x28) || !ptr(rig,0x40))
         return skinWait(s,p,"face rig loading");
-    B *cache=session+0x1888e8;
     U playerId=num(cache,0x58);
     if(playerId==id)return skinFallback(s,p,"reserved by game");
     B asset=skin.asset(p->look[0x90b],p->look[0x968]);
     if(asset>=28)return skinFallback(s,p,"no face texture");
-    if(playerId==0xffffffff || !cache[0x1e7])
-        return skinWait(s,p,"player skin not ready");
-    B *main=skin.find(m,playerId);
-    if(!main || main==head+0x18 || num(main,0x14)!=SKIN_DRAWN ||
-       num(main,0x10) || !skin.done(playerId) || !skinOutput(ptr(main,0)))
-        return skinWait(s,p,"player skin busy");
     if(!s->entry){
         if(entry!=head+0x18)return skinFallback(s,p,"occupied slot");
         /* Instantiate a new graph, including its material children, even
@@ -219,14 +251,20 @@ static int skinRender(B *m,B *scene,B *ctrl,Preset *p,B *session){
     for(B *n=ptr(head,0);n!=head;n=ptr(n,0)){
         if(n+0x18==entry)continue;
         U other=num(n,0x2c);
-        if(other==SKIN_SENT)return skinWait(s,p,"another skin rendering");
+        /* Serialize submissions. A finished, independent material can
+           still bind to its rig while the next face is rendering. */
+        if(other==SKIN_SENT && state!=SKIN_DRAWN)return skinWait(s,p,"another skin rendering");
         B *otherGraph=ptr(n,0x18);
+        if(other==SKIN_SENT && !otherGraph)return skinWait(s,p,"pending face graph");
         if(!otherGraph || other==1)continue;
         if(otherGraph==s->graph)return skinFallback(s,p,"shared face graph");
-        if(other!=SKIN_DRAWN)continue;
+        if(other!=SKIN_DRAWN && other!=SKIN_SENT)continue;
         B *otherData=ptr(otherGraph,0x28);
         if(otherData==d)return skinFallback(s,p,"shared face graph");
         B *otherOut=skinOutput(otherGraph);
+        if(other==SKIN_SENT && (!otherData || !otherOut || !ptr(otherOut,0x28) ||
+                                !readyTargets(otherData)))
+            return skinWait(s,p,"pending face targets");
         if(!otherOut || otherOut==output || ptr(otherOut,0x28)==ptr(output,0x28))
             return skinFallback(s,p,"shared face output");
         if(sameTargets(d,otherData))return skinFallback(s,p,"shared render target");
@@ -264,7 +302,10 @@ static int privateFace(B *ctrl,Preset *p){
     U stage=num(ctrl,0x44);
     if(!skin.find || ctrl[0x40]!=0 || (stage!=1 && stage!=8) || api.editing())return 0;
     B *m=skinManager(game()),*renderer=ptr(base,0x3f66af8),*session=ptr(base,0x3f675a0);
-    if(!m || !ptr(m,0x40) || !renderer || !ptr(renderer,8) || !session)return 0;
+    if(!m || !ptr(m,0x40) || !renderer || !ptr(renderer,8) || !session){
+        once(7,"Waiting for the face renderer and session");
+        return 1;
+    }
     /* The engine's scene render pass and the native handle functions
        serialize on this same recursive critical section. */
     CRITICAL_SECTION *cs=(CRITICAL_SECTION *)(ptr(m,0x40)+0x10);
@@ -278,6 +319,10 @@ static int privateFace(B *ctrl,Preset *p){
             LeaveCriticalSection(cs);
             return 0;
         }
+        if(playerSkinPending(m,session+0x1888e8)){
+            LeaveCriticalSection(cs);
+            return 1;
+        }
         skinWord(ctrl,0x44,1);
         note("Scout %u retrying delayed face",num(p->id,0));
     }
@@ -285,13 +330,9 @@ static int privateFace(B *ctrl,Preset *p){
     if(!handled){
         /* Never create a player texture from a scout on an early failure.
            Use the game's cached binding only once it has been built. */
-        B *cache=session+0x1888e8;
-        if(cache[0x1e7] && num(cache,0x58)!=0xffffffff)
+        if(!playerSkinPending(m,session+0x1888e8))
             skinWord(ctrl,0x44,7);
-        else{
-            skinWord(ctrl,0x44,9);
-            handled=1;
-        }
+        else handled=1;
     }
     LeaveCriticalSection(cs);
     return handled;

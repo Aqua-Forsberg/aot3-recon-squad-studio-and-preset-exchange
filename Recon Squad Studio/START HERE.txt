@@ -1,11 +1,22 @@
-RECON SQUAD STUDIO 1.3.2
+RECON SQUAD STUDIO 1.3.3
 A.O.T. 3  /  Steam  /  Windows x64
 
 Recon Squad Studio assigns custom names, appearances and portraits to
 recruited scouts. Each scout keeps a copy of the selected preset. Reusing
 the same slot for another character leaves earlier assignments intact.
 
-PORTRAIT UPDATE
+FACE TEXTURE FIX IN 1.3.3
+
+A slow load could leave several scouts without their face textures.
+ScoutLooks 1.3.2 waits for the player's face texture to finish loading
+before preparing each scout's face. Scouts can use completed textures
+while another face is rendering.
+
+After upgrading Studio, close AOT3, load the roster and choose Apply mod
+once to update the plug-in. Existing assignments and portrait settings
+carry over.
+
+PORTRAITS
 
 Both views use a 40-degree turn to keep more of the far eye visible
 with long bangs. Show other side preserves the angle and crop. Tall
@@ -50,9 +61,8 @@ INSTALLATION AND UPDATES
    This step also updates the installed plug-in after an upgrade, even
    with no pending edits. Existing names and looks carry over.
 
-5. Start AOT3. The load entry in ScoutLooks.log identifies the installed
-   plug-in version. Version 1.3.1 adds support for names in Talk, mission
-   callouts, message history and the deployment map.
+5. Start AOT3. The first line of ScoutLooks.log beside AOT3.exe should
+   show Recon Squad Looks 1.3.2, the plug-in bundled with Studio 1.3.3.
 
 NAMES
 
@@ -144,8 +154,12 @@ configuration files for future use. The original game archives stay in
 place. Portrait files are specific to the installed game build.
 
 Studio checks the game build and installed plug-in before applying changes.
-For a missing name or portrait, copy ScoutLooks.log before the next game
-launch. The log starts over each time AOT3 runs.
+For a missing face texture, name or portrait, copy ScoutLooks.log before
+the next game launch. The log starts over each time AOT3 runs.
+
+To return to Studio 1.3.2, close AOT3 and Studio. Extract that release's
+Recon Squad Studio folder beside AOT3.exe. Copy its studio\ScoutLooks.dll
+into plugins, replacing the newer plug-in. Keep aot3mods in place.
 
 Supported Steam AOT3.exe SHA-256
 7025ed923ee5561d4102f3bcb33739039347076d05e8f7625da41d4d374fee13

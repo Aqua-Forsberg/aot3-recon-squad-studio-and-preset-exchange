@@ -223,7 +223,7 @@ def rename_dialog(parent, scout, current):
 class Editor:
     def __init__(self, win):
         self.win, self.project = win, None
-        win.title(TITLE + '   /   AOT3   •   1.3.2')
+        win.title(TITLE + '   /   AOT3   •   1.3.3')
         win.configure(background=BG)
         win.protocol('WM_DELETE_WINDOW',self.exit)
         win.minsize(890,600)
