@@ -1,0 +1,40 @@
+SCOUTLOOKS   /   FACE TEST 2
+Steam for Windows x64   /   Recon Squad Studio 1.3.3
+
+This optional test checks whether each custom scout's 3D face received
+its generated material. It retries an incomplete attachment and protects
+shared inputs during loading. Its effect on red faces is unconfirmed.
+
+COMPARE THE SAME SCENE
+
+1. Use Studio 1.3.3 with the original affected appearance if it is still
+   available. After changing a Mirror preset, use Assign copy again to
+   update the scout's stored copy. Keep a working preset in a separate
+   slot. Close AOT3, then choose Load roster and Apply mod in Studio.
+
+2. Launch AOT3. Check that ScoutLooks.log beside AOT3.exe starts with
+   "Recon Squad Looks 1.3.2". Visit the affected scene. If faces look
+   right, there is no need to install the test.
+
+3. If red faces return, exit AOT3 and Studio. Extract the whole
+   "ScoutLooks - Face Test 2" folder beside AOT3.exe. Leave the regular
+   "Recon Squad Studio" folder in place. Run "Install Face Test.cmd"
+   and confirm. It backs up and replaces only plugins/ScoutLooks.dll.
+   The test affects all saves using that installation. Keep the same
+   squad and appearance assignments for the comparison.
+
+4. Launch the same save and check the same NPCs in the same location.
+   ScoutLooks.log should start with "Recon Squad Looks 1.3.2 face test 2".
+   A screenshot showing the affected faces helps document the result.
+
+5. Exit AOT3 and run "Restore Studio 1.3.3.cmd" before using Studio again.
+   This restores the original plug-in. Studio treats a test plug-in as an
+   unknown version. Manual recovery with AOT3 and Studio closed is to copy
+   Recon Squad Studio\studio\ScoutLooks.dll over plugins\ScoutLooks.dll.
+
+The game rewrites ScoutLooks.log on each launch. Each switch saves a copy
+of the previous session's log in the test folder if available. Compare
+the files ending in -release.log and -test.log. The test log records the
+head, complexion, asset and material status of each active custom face.
+The two logs and a cropped screenshot are enough for a bug report.
+Keep saves, appearance files and backup folders private.

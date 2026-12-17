@@ -249,7 +249,7 @@ __declspec(dllexport) void __cdecl AOT3Plugin_Init(int loaderVersion) {
         note("Unable to activate renderer. Original game behavior retained");
         return;
     }
-    note("Recon Squad Looks 1.3.2 loaded by AOT3 Mod Loader %d with %u snapshots, %u names, %u portrait routes",
+    note("Recon Squad Looks 1.3.2 face test 2 loaded by AOT3 Mod Loader %d with %u snapshots, %u names, %u portrait routes",
          loaderVersion,total,nameCount,hudCount);
 }
 

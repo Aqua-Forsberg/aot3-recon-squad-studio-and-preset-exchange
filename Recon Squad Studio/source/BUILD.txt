@@ -1,31 +1,13 @@
-SCOUTLOOKS 1.3.2
-Windows x64  /  Zig 0.13.0
+SCOUTLOOKS 1.3.2   /   FACE TEST 2
+Windows x64, Zig 0.13.0
 
-Build from the Recon Squad Studio\source directory with zig on PATH.
+From Recon Squad Studio\source with Zig on PATH, run
 
 zig cc -target x86_64-windows-gnu -O2 -Wall -Wextra -Werror -fno-strict-aliasing -s -shared scouts.c lookup.S -o ScoutLooks.dll -lbcrypt -lkernel32
 
-Studio reads the packaged DLL from Recon Squad Studio\studio. During
-Apply mod, studio.py checks its SHA-256 against PLUGIN_HASH, verifies the
-installed version and backs up a recognized older plug-in before updating
-plugins\ScoutLooks.dll. For a custom build, test the DLL separately and
-set PLUGIN_HASH to the digest of that build. Build timestamps can change
-the digest.
+Place the compiled ScoutLooks.dll beside switch.py in the
+ScoutLooks - Face Test 2 folder.
 
-Source layout
-
-  scouts.c           Loads the copied appearance records and selects the
-                     matching recruit as each character model is built.
-  lookup.S           Preserves the game's register state during model
-                     and body lookups on Windows x64.
-  scout_faces.h      Keeps generated face materials separate in a scene.
-  scout_names.h      Validates names.bin and formats roster labels.
-  scout_speakers.h   Resolves first names for the deployment map,
-                     conversations, mission callouts and message history.
-  scout_hud.h        Maps a roster entry to its selected portrait.
-  steam_build.h      Checks the Steam executable and the game calls used
-                     by each feature before enabling the plug-in.
-
-The editor reads the local game archives and creates the portrait files
-and optional recruitment archive. The plug-in reads the configuration
-on game launch and writes diagnostics to ScoutLooks.log.
+The switch utility checks the packaged test DLL and the original Studio
+1.3.3 plug-in by SHA-256. A custom build requires a matching TEST digest
+in switch.py. Restore the regular plug-in before changing the test build.

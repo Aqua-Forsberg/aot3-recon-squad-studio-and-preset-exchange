@@ -1,5 +1,10 @@
 # AOT3 Recon Squad Studio and Preset Exchange
 
+> [!NOTE]
+> **ScoutLooks Face Test 2** is an optional pre-release for [Recon Squad Studio 1.3.3](https://github.com/Aqua-Forsberg/aot3-recon-squad-studio-and-preset-exchange/releases/tag/v1.3.3). It retries face materials that fail to attach and protects texture inputs while another scout is loading.
+>
+> [Download Face Test 2](https://github.com/Aqua-Forsberg/aot3-recon-squad-studio-and-preset-exchange/releases/tag/v1.3.3-face-test-2) · [Test and restore instructions](ScoutLooks%20-%20Face%20Test%202/START%20HERE.txt) · [Build the test plug-in](Recon%20Squad%20Studio/source/BUILD.txt)
+
 Two Windows tools for custom characters in *Attack on Titan 3*. Recon Squad Studio gives recruited scouts individual names, appearances and portraits. Preset Exchange lets players share a character design between saves, including designs made in the Steam demo.
 
 [1.3.3 release notes](https://github.com/Aqua-Forsberg/aot3-recon-squad-studio-and-preset-exchange/releases/tag/v1.3.3) · [Studio guide](Recon%20Squad%20Studio/START%20HERE.txt) · [Preset Exchange guide](AOT3%20Preset%20Exchange/START%20HERE.txt)
