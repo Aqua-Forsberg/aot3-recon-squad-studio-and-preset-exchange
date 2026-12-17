@@ -1,0 +1,50 @@
+﻿Recon Squad Studio 1.3.3
+Совместимость с русификатором clarkkent 1.0.3
+
+Тестовая версия для Steam, сборка 26917873. Для установки нужны
+Recon Squad Studio 1.3.3 и полная версия AOT3 Mod Loader.
+
+1. Закройте игру и Studio. Если установлен Face Test 2, сначала
+   запустите Restore Studio 1.3.3.cmd.
+2. Скопируйте папку Recon Squad Studio из этого архива в папку с
+   AOT3.exe. Подтвердите замену двух файлов в папке studio.
+3. Запустите Open Recon Squad Studio.cmd и нажмите Load roster.
+   Проверьте имена и номера бойцов. Пользовательские имена сохраняются.
+4. Если используются автоматические портреты, нажмите Apply mod,
+   чтобы обновить индекс портретов для текущей версии перевода.
+   Запустите игру и проверьте портреты и русский текст в меню.
+
+После установки или удаления русификатора повторите шаги 3 и 4.
+Если возникнет ошибка, укажите, на каком шаге она появилась,
+и приложите полный текст сообщения.
+
+Чтобы вернуться к исходной версии Studio, сначала отключите
+Automatic portraits и нажмите Apply mod, если портреты включены.
+Закройте Studio и восстановите файлы studio\roster.py и
+studio\portrait_pack.py из оригинального архива Studio 1.3.3.
+Для исходной версии Studio нужны оригинальные таблицы имён игры.
+
+---
+
+Recon Squad Studio 1.3.3
+Compatibility test for clarkkent's Russian translation 1.0.3
+
+Requires Steam build 26917873, Studio 1.3.3 and the full AOT3 Mod Loader.
+
+1. Close the game and Studio. If Face Test 2 is active, run
+   Restore Studio 1.3.3.cmd first.
+2. Copy the Recon Squad Studio folder from this ZIP beside AOT3.exe.
+   Replace the two files in the studio subfolder.
+3. Run Open Recon Squad Studio.cmd and choose Load roster. Check the
+   names and scout numbers. Custom names keep their assigned spelling.
+4. With Automatic portraits enabled, choose Apply mod to rebuild the
+   portrait index from the current game files. Launch the game and check
+   the portraits and Russian menu text.
+
+Repeat steps 3 and 4 after installing or removing the translation.
+For errors, report the step and the complete error message.
+
+To roll back, turn off Automatic portraits and choose Apply mod if
+portraits are enabled. Close Studio and restore studio\roster.py and
+studio\portrait_pack.py from the original Studio 1.3.3 ZIP.
+The original reader requires the game's original name tables.
