@@ -108,10 +108,11 @@ static int selectCalls(const Link *calls,unsigned count){
     activeCount+=count;
     return 1;
 }
+#include "outfit_adapter.h"
 static int selectFeatures(const WCHAR *path){
     activeCount=0;
     if(!loadProfiles(path))total=0;
-    if(total && !selectCalls(modelCalls,CALLS(modelCalls))){
+    if(total && !selectModels(path)){
         note("Incompatible model calls. Original models and portraits retained");
         total=0;
     }
@@ -172,7 +173,7 @@ static int gameVersion(const WCHAR *path) {
    destinations for this build. No game function is moved or recompiled. */
 static int connectRenderer(void) {
     _Static_assert(COUNT*16<=4096,"scout call page");
-    if(!activeCount || !matches(renderCalls,activeCount))return 0;
+    if(!activeCount || !outfitStable() || !matches(renderCalls,activeCount))return 0;
     B *page=NULL;
     for(Addr gap=0x4400000;gap<0x70000000;gap+=0x10000) {
         page=VirtualAlloc((void *)((Addr)base+gap),4096,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE);
@@ -203,7 +204,7 @@ static int connectRenderer(void) {
             pages[used++]=p;
         }
     }
-    if(!matches(renderCalls,activeCount))goto cleanup;
+    if(!outfitStable() || !matches(renderCalls,activeCount))goto cleanup;
     for(unsigned i=0;i<activeCount;i++) {
         B *at=base+renderCalls[i].site;
         U offset=(U)((Addr)(page+i*16)-(Addr)(at+5));
@@ -249,7 +250,7 @@ __declspec(dllexport) void __cdecl AOT3Plugin_Init(int loaderVersion) {
         note("Unable to activate renderer. Original game behavior retained");
         return;
     }
-    note("Recon Squad Looks 1.3.2 loaded by AOT3 Mod Loader %d with %u snapshots, %u names, %u portrait routes",
+    note("Recon Squad Looks 1.3.4 loaded by AOT3 Mod Loader %d with %u snapshots, %u names, %u portrait routes",
          loaderVersion,total,nameCount,hudCount);
 }
 

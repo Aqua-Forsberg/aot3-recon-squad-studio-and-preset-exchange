@@ -1,22 +1,87 @@
-RECON SQUAD STUDIO 1.3.3
+RECON SQUAD STUDIO 1.3.4
 A.O.T. 3  /  Steam  /  Windows x64
 
 Recon Squad Studio assigns custom names, appearances and portraits to
 recruited scouts. Each scout keeps a copy of the selected preset. Reusing
 the same slot for another character leaves earlier assignments intact.
 
-FACE TEXTURE FIX IN 1.3.3
+UPDATING TO 1.3.4
 
-A slow load could leave several scouts without their face textures.
-ScoutLooks 1.3.2 waits for the player's face texture to finish loading
-before preparing each scout's face. Scouts can use completed textures
-while another face is rendering.
+Close AOT3 and Studio. Extract the Recon Squad Studio folder beside
+AOT3.exe and replace the old Studio files. Keep plugins and aot3mods.
+Open Studio, choose Load roster and then Apply mod. Existing names,
+looks and portrait settings carry over.
 
-After upgrading Studio, close AOT3, load the roster and choose Apply mod
-once to update the plug-in. Existing assignments and portrait settings
-carry over.
+ScoutLooks 1.3.4 checks that the game attached each generated face
+texture to the intended scout. It retries delayed attachments and waits
+when another face is still using the same materials.
 
-PORTRAITS
+Studio upgrades Face Test 2 and the 1.3.4 compatibility build directly.
+Retire the old test launchers after updating. Both Russian compatibility
+fixes for clarkkent 1.0.3 are built in. Installing the old 1.3.3 patch
+over this version would replace the new portrait code.
+
+USING STUDIO WITH OTHER MODS
+
+Studio needs AOT3 Mod Loader. The mods below are optional. Install the
+ones you use first, then open Studio and choose Apply mod last.
+
+Skill Capacity - 500 Extra Points (BPS 0.2)
+  Apply PLUS500.bps to the original data0.arc using the mod's instructions.
+  In Studio, load the roster and check Install Recon Squad 99. If the cap
+  needs an update, check Refresh Recon Squad 99. Choose Apply mod.
+  The confirmation lists the 99 cap and the +500 bonus together.
+
+  To remove the bonus, unequip skills above the original limit first.
+  Close the game, use RESTORE.bps as directed by the skill mod, then
+  refresh Recon Squad 99 in Studio. The cap archive carries a copy of
+  the bonus until it is refreshed.
+
+Outfit Framework (standalone 1.3.0 or 1.2.0, Mod Loader edition 0.4.0)
+  Install one edition and the desired outfit packs. With outfit slots
+  in use, Studio writes individual textures to mods\Scout Portraits.
+  Outfit Framework combines them with its own index on startup. The
+  Mod Loader edition may require a second game start after rebuilding.
+  Its file limit is shared across mods. Both editions accept up to 64
+  loose resources. Studio lists any scouts keeping their original art.
+  The portrait renderer uses a standard top for custom outfits.
+
+Play As Outfits 0.4.3
+  The picker requires Outfit Framework standalone 1.3.0 or the Mod
+  Loader edition 0.5.0. Of those two builds, Studio 1.3.4 recognizes
+  standalone 1.3.0. With AOT3 Mod Loader, use the Play As Outfits
+  package that installs Head Hider as plugins\AOT3HeadHider.dll.
+  Choose the outfits in the picker and press Install. Keep the
+  PlayAsSharedFace folder and its journal.
+  Studio preserves the shared face resource when it builds portraits.
+  Outfit selection for the player stays in the game's Clothing menu.
+
+Accessory Loader 1.6
+  Press Install in Accessory Loader after choosing accessories and after
+  changing outfit packs. Once it finishes, load the roster in Studio and
+  apply the mod. Repeat this order after adding or removing items.
+  Studio checks the accessory records against the installation journal
+  and base index. Keep the AccessoryLoader folder and its backup.
+  With Play As Outfits, start with one look per character. Accessory
+  Loader 1.6 rebuilds the parent outfit rows and switching between
+  variants of the same character may leave the first look active.
+
+Standalone character replacements
+  Mods such as Play as Historia 1.0.1 replace the player models that
+  Studio uses for custom scouts. They can also prevent Studio from
+  updating portraits. Use the mod's own removal tool before enabling
+  custom scout models and automatic portraits.
+
+Russian translation by clarkkent 1.0.3
+  After installing or removing the translation, load the roster and
+  apply Studio again. This updates portrait files for the current
+  language. Both editions of Studio use the same English interface.
+
+After changing any of these mods, apply Studio again before starting
+the game. The compatibility checks run during Apply mod. Reinstalling
+Studio or assigning each character again is unnecessary.
+
+PORTRAIT CAMERA AND FACE SETTINGS
 
 Both views use a 40-degree turn to keep more of the far eye visible
 with long bangs. Show other side preserves the angle and crop. Tall
@@ -62,7 +127,7 @@ INSTALLATION AND UPDATES
    with no pending edits. Existing names and looks carry over.
 
 5. Start AOT3. The first line of ScoutLooks.log beside AOT3.exe should
-   show Recon Squad Looks 1.3.2, the plug-in bundled with Studio 1.3.3.
+   show Recon Squad Looks 1.3.4.
 
 NAMES
 
@@ -111,16 +176,16 @@ PORTRAITS
 Portraits use a neutral pose, fixed lighting and a close crop. Shoulder
 proportions, fabric, accessory fit and secondary skin shading are
 approximations. Long hair can hide an earring or overlap a cape. Special
-outfits can fall back to standard tops. Expansion accessories require
-their matching installation. Preview and Apply mod flag unavailable
+outfits can fall back to standard tops. Custom accessory models can be
+absent from generated portraits. Preview and Apply mod flag unavailable
 pieces. Scripted scenes can use separate portrait art.
 
 Studio first assigns the eleven spare portrait slots. Larger rosters may
 reuse existing textures, which can affect other saves or recruits added
 later. Apply the mod again after roster changes. Studio lists any scouts
-it could not assign safely. Keep the Scout Portraits file mod and the
-ScoutLooks plug-in enabled together. Other file mods that replace the
-same resource index or texture pack can conflict.
+it could not assign safely. Keep ScoutLooks enabled. When Studio uses
+the Scout Portraits file mod, keep that file mod enabled as well.
+Other file mods replacing the same index or texture pack can conflict.
 
 OPTIONAL RECRUITMENT CAP
 
@@ -141,14 +206,17 @@ to rebuild the corresponding portraits.
   aot3mods\ScoutLooks\scouts.bin                 appearance copies
   aot3mods\ScoutLooks\names.bin                  custom names
   aot3mods\ScoutLooks\portraits.bin              portrait assignments
+  aot3mods\ScoutLooks\portrait-layout.json       compatibility file list
   aot3mods\ScoutLooks\mirrors.bin                camera settings
   aot3mods\ScoutLooks\capes.bin                  cape settings
   aot3mods\files\Scout Portraits                 generated portrait files
+  mods\Scout Portraits                           Outfit Framework portraits
   asset\archive\z_ReconSquad99.arc               optional recruitment cap
 
 Before a game update, disable automatic portraits. For manual recovery,
-close AOT3 and move the Scout Portraits folder out of aot3mods\files and
-portraits.bin out of aot3mods\ScoutLooks. To disable ScoutLooks as well,
+close AOT3 and move any Scout Portraits folders out of aot3mods\files
+and mods. Move portraits.bin and portrait-layout.json, if present, out
+of aot3mods\ScoutLooks. To disable ScoutLooks as well,
 move plugins\ScoutLooks.dll outside the game folder. Keep the remaining
 configuration files for future use. The original game archives stay in
 place. Portrait files are specific to the installed game build.
@@ -157,9 +225,11 @@ Studio checks the game build and installed plug-in before applying changes.
 For a missing face texture, name or portrait, copy ScoutLooks.log before
 the next game launch. The log starts over each time AOT3 runs.
 
-To return to Studio 1.3.2, close AOT3 and Studio. Extract that release's
-Recon Squad Studio folder beside AOT3.exe. Copy its studio\ScoutLooks.dll
-into plugins, replacing the newer plug-in. Keep aot3mods in place.
+To return to Studio 1.3.3, first select Original portraits and Apply mod.
+Close AOT3 and Studio. Restore the 1.3.3 Recon Squad Studio folder and
+copy its studio\ScoutLooks.dll into plugins, replacing version 1.3.4.
+Keep the combined cap archive while using the +500 patch and 99 recruits.
+Studio 1.3.3 cannot refresh that archive or rebuild accessory portraits.
 
 Supported Steam AOT3.exe SHA-256
 7025ed923ee5561d4102f3bcb33739039347076d05e8f7625da41d4d374fee13

@@ -26,6 +26,12 @@ _STOCK = {
     _TINY: (348, 'e2bcbc2a8e35897be284032e5cf1dc82b9d86d351f2c129141324859e2b9e5c9'),
     _UI: (426570575, '2be1ef551fde77fc07b228e3633e0a30e0ece5c4aca83386b9c6a9991f6c1301'),
 }
+# clarkkent 1.0.3 changes four graphics records in root.rdb. All 831 face
+# records are identical, so new redirects can use the installed index as-is.
+_ROOT_DIGESTS = {
+    _STOCK[_RDB][1],
+    '59e12e8e70a724ae840764634173b29c6ffc3ed93ad38344d14dca76568964b5',
+}
 _TINY_INDEX, _UI_INDEX = 1218, 1156
 _HEADER = 88
 _EDGE = 256
@@ -108,19 +114,39 @@ def _checked(game, rel):
             raise ValueError(error)
         return None
     data = path.read_bytes()
-    if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
+    allowed = _ROOT_DIGESTS if rel == _RDB else (digest,)
+    if len(data) != size or hashlib.sha256(data).hexdigest() not in allowed:
         raise ValueError(error)
     return data
 
 
-def _stock(game):
+def layered(game):
+    return (game / _RDX).stat().st_size > _STOCK[_RDX][0]
+
+
+def has_accessory_mount(game):
+    import index_layers
+    with (game / _RDX).open('rb') as f:
+        f.seek(_STOCK[_RDX][0])
+        extra = f.read(8 * len(index_layers.JOURNALS))
+    return any(owner == index_layers.ACCESSORIES for _, _, owner in struct.iter_unpack('<HHI', extra))
+
+
+def _stock(game, *, base_only=False):
     game = Path(game).resolve()
-    rdx = _checked(game, _RDX)
+    if layered(game):
+        import index_layers
+        rdx, root, original = index_layers.read(game, _RELEASE, _STOCK[_RDB], _ROOT_DIGESTS,
+                                               _STOCK[_RDX], _IDS)
+        if base_only:
+            root = original
+    else:
+        rdx = _checked(game, _RDX)
+        root = _checked(game, _RDB)
     for idx, file_id in ((_TINY_INDEX, 0x90f71379), (_UI_INDEX, 0x8a4c29c0)):
         if struct.unpack_from('<HHI', rdx, idx * 8) != (idx, 0xffff, file_id):
             raise ValueError('Unexpected texture mount.')
     tiny = _checked(game, _TINY)
-    root = _checked(game, _RDB)
     offsets = {}
     pos = 32
     while pos < len(root):
@@ -173,7 +199,7 @@ def _redirect(root, pos, offset):
     struct.pack_into('<IIH', root, pos + 90, offset, _SIZE, _TINY_INDEX)
 
 
-def _verify(stock, pack, root):
+def _verify(stock, pack, root, *, existing=False):
     tiny, original, offsets = stock
     count, residue = divmod(len(pack) - _PACK_START, _SIZE)
     if not 1 <= count <= _LIMIT or residue or len(root) != len(original):
@@ -193,7 +219,21 @@ def _verify(stock, pack, root):
         if not payload.startswith(_G1T) or pack[offset:end] != _header(original, pos, payload):
             return False
         _redirect(expected, pos, offset)
-    return root == expected
+    if root == expected:
+        return True
+    if not existing:
+        return False
+    # A previous pack may predate installation or removal of the translation.
+    # Check every redirect, then undo it in memory to identify the source index.
+    restored = bytearray(root)
+    for offset in range(_PACK_START, len(pack), _SIZE):
+        rid = struct.unpack_from('<I', pack, offset + 36)[0]
+        pos = offsets[rid]
+        record = slice(pos, pos + 101)
+        if root[record] != expected[record]:
+            return False
+        restored[record] = original[record]
+    return hashlib.sha256(restored).hexdigest() in _ROOT_DIGESTS
 
 
 def validate_override(game, pack_bytes, root_bytes):
@@ -201,7 +241,7 @@ def validate_override(game, pack_bytes, root_bytes):
     if not all(isinstance(d, (bytes, bytearray)) for d in (pack_bytes, root_bytes)):
         return False
     try:
-        return _verify(_stock(game), pack_bytes, root_bytes)
+        return _verify(_stock(game, base_only=True), pack_bytes, root_bytes, existing=True)
     except (ValueError, OSError, struct.error):
         return False
 

@@ -76,6 +76,12 @@ typedef struct {
     void (*releaseUnit)(B *,W *);
 } Native;
 static Native api;
+/* Outfit Framework forwards the full Windows x64 result on both shared
+   calls. Keep the game's own bindings for requests made by the scout pool. */
+typedef Addr (*OutfitAcquire)(B *,Addr,Addr,Addr);
+typedef Addr (*OutfitBody)(B *,B *);
+static OutfitAcquire outfitAcquire;
+static OutfitBody outfitBody;
 typedef struct { W model,resource; B variant; } Asset;
 /* Each record contains a 16-byte recruit key and a creator snapshot. */
 enum { MAX_SCOUTS=99, ROW_BYTES=16+LOOK, LIMIT=16+MAX_SCOUTS*ROW_BYTES };
@@ -255,6 +261,11 @@ static void request(B *m,W r,Addr unused,B mode) {
     api.request(m,r,unused,mode);
     retainParts(m,r,GENERAL);
 }
+static Addr requestWithOutfit(B *m,Addr r,Addr extra,Addr mode) {
+    Addr result=outfitAcquire(m,r,extra,mode);
+    retainParts(m,(W)r,GENERAL);
+    return result;
+}
 static void requestUnit(B *m,W r,Addr unused,B mode) {
     api.request(m,r,unused,mode);
     retainParts(m,r,UNIT);
@@ -345,11 +356,14 @@ static Preset *mine(B *gfx) {
     Preset *s=findProfile(word(actor,0x36),word(actor,0x3e));
     return s && s->list[0].resource==word(gfx,0x232)?s:NULL;
 }
-static B spawn(B *gfx,B *d) {
-    if(!gfx || !d || !total)return api.spawn(gfx,d);
+static Addr constructBody(B *gfx,B *d) {
+    return outfitBody ? outfitBody(gfx,d) : api.spawn(gfx,d);
+}
+static Addr spawn(B *gfx,B *d) {
+    if(!gfx || !d || !total)return constructBody(gfx,d);
     W kind=word(d,0x34),model=word(d,0x10);
     int k=actorGroup(kind);
-    if(k<0)return api.spawn(gfx,d);
+    if(k<0)return constructBody(gfx,d);
     W id=word(d,0x3a);
     B *g=game();
     Preset *profile=findProfile(kind,id);
@@ -363,7 +377,7 @@ static B spawn(B *gfx,B *d) {
         B *r=scoutRow(g,id);
         note("Original unit %u kind %u model %u, roster %d scout %u. %s",id,kind,model,
              r?(int)((r-(g+0x90228))/48):-1,r?num(r,0):0,why);
-        return api.spawn(gfx,d);
+        return constructBody(gfx,d);
     }
     Preset saved=*profile;
     B local[0x44], look[LOOK];
@@ -372,7 +386,7 @@ static B spawn(B *gfx,B *d) {
     setW(local,0x34,PLAYER);
     setW(local,0x36,saved.look[0x8f0]?304:301);
     Scope *old=scope(), current={look,NULL,gfx};
-    if(!push(&current)) return api.spawn(gfx,d);
+    if(!push(&current)) return constructBody(gfx,d);
     B *session=ptr(base,0x3f675a0);
     B *cache=session ? session+0x1888e8+0x1d0:NULL;
     B *priorFace=session ? ptr(session,0x1888e8+0x90):NULL;
@@ -380,7 +394,7 @@ static B spawn(B *gfx,B *d) {
     int hasExtras=0;
     for(int i=6;i<10;i++) if(look[0x90b+i]!=255)hasExtras=1;
     if(cache && hasExtras) memcpy(previous,cache,16);
-    B ok=api.spawn(gfx,local);
+    Addr ok=constructBody(gfx,local);
     if(cache && hasExtras) memcpy(cache,previous,16);
     if(session && session==ptr(base,0x3f675a0) && priorFace!=ptr(session,0x1888e8+0x90))
         setP(session,0x1888e8+0x90,priorFace);

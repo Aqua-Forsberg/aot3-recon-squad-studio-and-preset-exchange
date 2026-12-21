@@ -6,6 +6,7 @@ from tkinter import font
 import locations
 import studio
 import aliases
+import cap99
 
 BG, PANEL, INK, SOFT, ACCENT, LINE = '#101b26','#1a2a3a','#f0f5f8','#b1c6d6','#78e0c1','#33485c'
 TITLE = 'Recon Squad Studio'
@@ -223,7 +224,7 @@ def rename_dialog(parent, scout, current):
 class Editor:
     def __init__(self, win):
         self.win, self.project = win, None
-        win.title(TITLE + '   /   AOT3   •   1.3.3')
+        win.title(TITLE + '   /   AOT3   •   1.3.4')
         win.configure(background=BG)
         win.protocol('WM_DELETE_WINDOW',self.exit)
         win.minsize(890,600)
@@ -400,6 +401,37 @@ class Editor:
     def exit(self):
         if self.discard():self.win.destroy()
 
+    def show_cap_status(self):
+        p=self.project
+        self.cap.set(False)
+        installed=cap99.installed_bonus(p.game,p.cap)
+        enabled=False
+        action='Install Recon Squad 99'
+        if p.loader_cap:
+            text='A file mod already controls the recruitment cap.'
+        elif p.cap is not None and installed is None:
+            text='Another recruitment archive is present. It will be left alone.'
+        else:
+            try:
+                target=cap99.source_bonus(p.game)
+            except (OSError,ValueError):
+                text='Unsupported recruitment table in data0.arc. Cap changes are disabled.'
+            else:
+                enabled=installed!=target
+                if installed is None:
+                    text=(f'Raises the cap to 99 and preserves Skill Capacity +{target}.' if target else
+                          'Raises the roster cap from 50 to 99. Party size stays the same.')
+                elif enabled:
+                    action='Refresh Recon Squad 99'
+                    text=(f'Refresh to enable Skill Capacity +{target} with the 99 cap.' if target else
+                          f'Refresh to remove the +{installed} bonus and keep the 99 cap.')
+                else:
+                    text=(f'Recon Squad 99 and Skill Capacity +{target} are installed.' if target else
+                          'Recon Squad 99 is installed.')
+        self.cap_btn.configure(text=action)
+        self.cap_btn.state(['!disabled'] if enabled else ['disabled'])
+        self.capstatus.set(text)
+
     def load(self):
         if not self.discard():return
         try:
@@ -411,14 +443,7 @@ class Editor:
             self.load_slots(p)
             self.search.set('')
             self.filter.set(False)
-            self.cap.set(False)
-            self.cap_btn.state(['disabled'] if p.loader_cap or p.cap is not None else ['!disabled'])
-            if p.loader_cap:
-                text='A file mod already controls the recruitment cap.'
-            elif p.cap is None:text='Raises the roster cap from 50 to 99. Party size stays the same.'
-            elif studio.sha(p.cap)==studio.CAP_HASH:text='Recon Squad 99 is installed.'
-            else:text='Another recruitment archive is present. It will be left alone.'
-            self.capstatus.set(text)
+            self.show_cap_status()
             self.show_loader_status()
             if (p.looks or p.names) and studio.plugin_status(p.game)=='outdated':
                 self.message.set('Choose Apply mod to update ScoutLooks. Your existing assignments will be kept.')
@@ -613,13 +638,30 @@ class Editor:
                 text+=f'\nPortraits with a cape  ·  {len(p.capes)}'
                 if not p.auto_portraits:
                     text+='\nStudio will save the portrait settings. Enable Automatic portraits to see them in game.'
-            if any(path in changes for path in studio.PORTRAIT_PATHS):
+            if any(path in studio.PORTRAIT_PATHS or studio.portrait_layout.loose_path(path) for path in changes):
                 if studio.ROUTES in changes and changes[studio.ROUTES][1] is None:
                     text+='\n\nStudio will remove its portrait file mod and restore the original portraits.'
                 else:
                     text+=f'\n\nStudio will install {len(p.looks)-len(p.skipped)} automatically rendered portraits.'
+                    if p.framework_portraits:
+                        text+=' Outfit Framework will load the portraits from mods/Scout Portraits.'
+                        if studio.portrait_pack.has_accessory_mount(p.game):
+                            text+=(' After changing outfit packs, run Install in Accessory Loader '
+                                   'before applying Studio. Sub-outfit variants may use the base outfit.')
+                    elif studio.portrait_pack.layered(p.game):
+                        text+=' The portrait index preserves installed resources. Apply again after changing accessories or outfits.'
                     if len(p.looks)>11:
                         text+=' Some slots may share art with another save or a future recruit. Reapply after roster changes.'
+            if studio.CAP in changes:
+                old,new=changes[studio.CAP]
+                text+='\n\nRecon Squad 99 will set the recruitment cap to 99.'
+                points=cap99.installed_bonus(p.game,new)
+                if points:
+                    text+=f' Skill capacity will include the +{points} bonus.'
+                if old is not None and points < cap99.installed_bonus(p.game,old):
+                    text+=' Skill capacity will decrease. Unequip any skills above the new limit before applying.'
+                if old is not None:
+                    text+=' Studio will back up the previous cap archive.'
             text+=fallback
             if studio.PLUGIN in changes and changes[studio.PLUGIN][0] is not None:
                 text+='\n\nStudio will back up the previous plug-in before updating it.'
@@ -633,10 +675,7 @@ class Editor:
             self.win.configure(cursor='watch')
             self.progress('Applying mod files…')
             backup=p.install(changes)
-            self.cap.set(False)
-            if studio.CAP in changes:
-                self.capstatus.set('Recon Squad 99 is installed.')
-                self.cap_btn.state(['disabled'])
+            self.show_cap_status()
             self.refresh()
             self.message.set('Mod applied. Start AOT3 to see the changes.'+(' Previous copies backed up.' if backup else '')+
                              (f' Original portraits kept  ·  {len(p.skipped)}' if p.skipped else ''))

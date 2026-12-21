@@ -10,6 +10,7 @@ import cap99
 import decode_aot3_save
 import locations
 import mirror
+import portrait_layout
 import portrait_pack
 import portraits
 import profiles
@@ -23,13 +24,16 @@ NAMES = CONFIG.with_name('names.bin')
 MIRRORS = CONFIG.with_name('mirrors.bin')
 CAPES = CONFIG.with_name('capes.bin')
 ROUTES = CONFIG.with_name('portraits.bin')
-PORTRAIT_PATHS = (ROUTES, *portrait_pack.PATHS)
-CAP = Path('asset/archive/z_ReconSquad99.arc')
+PORTRAIT_PATHS = (ROUTES, *portrait_pack.PATHS, portrait_layout.MANIFEST)
+CAP = cap99.ARC_PATH
 BINARY = Path(__file__).with_name('ScoutLooks.dll')
-CAP_HASH = '4d81323b06045e5d32b92dea4610e512916a5969ae888fa025d14d1d69365a84'
-PLUGIN_HASH = 'ad943d89ed550a1b0a4661197d25d244e28a17e6a1c0943959538477d701fe98'
+CAP_HASH = cap99.SHA256
+PLUGIN_HASH = '85da011a34f0cb68ab465dffd42b201c54382dfb4f2c7d99481228858926a0af'
 # Only upgrade recognized ScoutLooks releases.
 PREVIOUS_PLUGIN_HASHES = {
+    'bc50189d08b8d0885377ce69d513103e6cdb81c566ae4814b7b396b075a4c16d',  # Face Test 2
+    '9d1c8d2bb3f22c969933034cf57cffc86b0d86d74e22e7b5f8a0e46e1e507e90',  # Studio 1.3.4 compatibility test
+    'ad943d89ed550a1b0a4661197d25d244e28a17e6a1c0943959538477d701fe98',  # Studio 1.3.3
     '4d025020e8f020822fab93d44e53d8d7c212cd2619f2c71690e4add0de23da64',  # ScoutLooks 1.3.1
     'a164666fb1e86ee536a22f2b5d48a48a9c32a72c44a210fa9a1161e789987904',  # ScoutLooks 1.3.2 skin test 1
     '5b6216d02fdac359670f2e8fae1b50a06fbb53dc67135964efdd35a341037187',  # 1.1 through 1.3
@@ -137,7 +141,9 @@ def write_mod(game, changes):
     game = Path(game).resolve()
     for part, (old, new) in changes.items():
         dest = game / part
-        if part not in (PLUGIN, CONFIG, NAMES, MIRRORS, CAPES, CAP, *PORTRAIT_PATHS) or dest.resolve() != dest or read(dest) != old:
+        allowed = part in (PLUGIN, CONFIG, NAMES, MIRRORS, CAPES, CAP, *PORTRAIT_PATHS)
+        if (not (allowed or portrait_layout.loose_path(part))
+                or dest.resolve() != dest or read(dest) != old):
             raise ValueError(f'Unexpected destination or changed file at {part}')
     backup = game / 'aot3mods/ScoutLooks/backups' / datetime.now().strftime('%Y%m%d-%H%M%S-%f')
     if backup.resolve() != backup:
@@ -194,6 +200,9 @@ class Project:
         self.capes = mirror.matching(saved, self.looks)
         self.initial_capes = self.capes.copy()
         self.before_portraits = {path:read(self.game / path) for path in PORTRAIT_PATHS}
+        if self.before_portraits[portrait_layout.MANIFEST] is not None:
+            self.before_portraits.update(portrait_layout.installed(self.game))
+        self.framework_portraits = False
         self.initial_auto = self.auto_portraits = self.before_portraits[ROUTES] is not None
         self.skipped = {}
         self.portrait_warnings = {}
@@ -275,20 +284,27 @@ class Project:
     def _plan_portraits(self, changes, progress):
         self.skipped = {}
         self.portrait_warnings = {}
+        self.framework_portraits = False
         old = self.before_portraits
         if not (self.auto_portraits or self.initial_auto):
             return
         if any(read(self.game / k) != v for k,v in old.items()):
             raise ValueError('Another session changed the portraits. Reload first.')
+        if portrait_layout.installed(self.game) != {p:d for p,d in old.items() if portrait_layout.loose_path(p)}:
+            raise ValueError('The loose portrait files in mods/Scout Portraits changed or belong '
+                             'to another installation. Check that folder before applying portraits.')
         if any(v is not None for v in old.values()):
-            if not (portraits.valid_config(old[ROUTES]) and portrait_pack.validate_override(
-                    self.game, *(old[k] for k in portrait_pack.PATHS))):
+            if not (portraits.valid_config(old[ROUTES]) and portrait_layout.valid(self.game, old, ROUTES)):
                 raise ValueError('The Scout Portraits files are incomplete or changed. '
                                  'Studio will leave them untouched. Check START HERE.txt.')
         new = {}
         if self.auto_portraits and self.looks:
-            portrait_pack.check_conflicts(self.game)
-            mapping, config, self.skipped = portraits.plan(self.game, self.save, self.people, self.looks)
+            self.framework_portraits = portrait_layout.framework(self.game)
+            if not self.framework_portraits:
+                portrait_pack.check_conflicts(self.game)
+            budget = portrait_layout.capacity(self.game) if self.framework_portraits else None
+            mapping, config, self.skipped = portraits.plan(self.game, self.save, self.people, self.looks,
+                                                          budget=budget)
             if mapping:
                 if not portraits.valid_config(config) or len(set(mapping.values())) != len(mapping):
                     raise ValueError('Invalid portrait layout. No changes were made.')
@@ -303,12 +319,18 @@ class Project:
                         self.portrait_warnings[serial] = warnings
                 if progress:
                     progress('Checking the local portrait files…')
-                new = portrait_pack.build(self.game, icons)
+                if self.framework_portraits:
+                    new = portrait_layout.loose_build(self.game, icons)
+                else:
+                    new = portrait_pack.build(self.game, icons)
                 new[ROUTES] = config
-        # Publish the pairing last, after both assets, and remove it first.
-        for path in ((*portrait_pack.PATHS, ROUTES) if new else PORTRAIT_PATHS):
-            if old[path] != new.get(path):
-                changes[path] = (old[path], new.get(path))
+                if self.framework_portraits or portrait_pack.layered(self.game):
+                    new[portrait_layout.MANIFEST] = portrait_layout.manifest(new)
+        # Publish the pairing after its assets and remove it first.
+        assets = sorted((set(old) | set(new)) - {ROUTES})
+        for path in ((*assets, ROUTES) if new else (ROUTES, *assets)):
+            if old.get(path) != new.get(path):
+                changes[path] = (old.get(path), new.get(path))
 
     def alias(self, scout):
         value = self.names.get(profiles.key(scout))
@@ -464,13 +486,15 @@ class Project:
         if install_cap:
             if self.loader_cap or cap99.has_loader_cap(self.game):
                 raise ValueError('A file mod already targets the recruitment table. Keep one cap mod only.')
-            if self.cap is not None and sha(self.cap) != CAP_HASH:
+            if self.cap is not None and cap99.installed_bonus(self.game, self.cap) is None:
                 raise ValueError('A different recruitment archive is present. It will be left alone.')
-            if self.cap is None:
-                archive = cap99.build(self.game)
-                if sha(archive) != CAP_HASH:
-                    raise ValueError('Unexpected recruitment archive')
-                changes[CAP] = (None, archive)
+            if read(self.game / CAP) != self.cap:
+                raise ValueError('The recruitment archive changed. Reload the roster first.')
+            archive = cap99.build(self.game)
+            if cap99.installed_bonus(self.game, archive) != cap99.source_bonus(self.game):
+                raise ValueError('Unexpected recruitment archive')
+            if self.cap != archive:
+                changes[CAP] = (self.cap, archive)
         self._plan_portraits(changes, progress)
         return changes
 
@@ -478,9 +502,14 @@ class Project:
         if changes and changes != self.plan(CAP in changes):
             raise ValueError('The installation or assignments changed. Review the mod again.')
         result = write_mod(self.game, changes)
-        for path in PORTRAIT_PATHS:
-            if path in changes:
-                self.before_portraits[path] = changes[path][1]
+        for path, (_, data) in changes.items():
+            if path in PORTRAIT_PATHS:
+                self.before_portraits[path] = data
+            elif portrait_layout.loose_path(path):
+                if data is None:
+                    self.before_portraits.pop(path, None)
+                else:
+                    self.before_portraits[path] = data
         self.initial_auto = self.auto_portraits = self.before_portraits[ROUTES] is not None
         if CONFIG in changes:
             self.before = changes[CONFIG][1]

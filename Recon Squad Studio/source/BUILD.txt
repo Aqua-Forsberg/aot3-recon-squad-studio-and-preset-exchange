@@ -1,4 +1,4 @@
-SCOUTLOOKS 1.3.2
+SCOUTLOOKS 1.3.4
 Windows x64  /  Zig 0.13.0
 
 Build from the Recon Squad Studio\source directory with zig on PATH.
@@ -18,13 +18,24 @@ Source layout
                      matching recruit as each character model is built.
   lookup.S           Preserves the game's register state during model
                      and body lookups on Windows x64.
-  scout_faces.h      Keeps generated face materials separate in a scene.
+  scout_faces.h      Checks shared face resources, verifies the material
+                     on each model and retries an incomplete attachment.
   scout_names.h      Validates names.bin and formats roster labels.
   scout_speakers.h   Resolves first names for the deployment map,
                      conversations, mission callouts and message history.
   scout_hud.h        Maps a roster entry to its selected portrait.
   steam_build.h      Checks the Steam executable and the game calls used
                      by each feature before enabling the plug-in.
+  outfit_adapter.h   Checks the installed Outfit Framework sub-outfit
+                     callbacks and preserves their model requests and
+                     construction steps when applying scout appearances.
+
+Outfit Framework support covers standalone builds 1.2.0 and 1.3.0 and
+the Mod Loader edition 0.4.0. The optional sub-outfit feature must
+initialize before ScoutLooks. ScoutLooks.log identifies a recognized
+callback group. A changed or incomplete group leaves original models in
+place. Each scout uses its copied appearance. The player's sub-outfit
+choice remains with Outfit Framework.
 
 The editor reads the local game archives and creates the portrait files
 and optional recruitment archive. The plug-in reads the configuration

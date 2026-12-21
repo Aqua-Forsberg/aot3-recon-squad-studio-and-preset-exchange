@@ -47,6 +47,30 @@ static B *skinOutput(B *graph){
     if(!d || !d[0x190] || !ptr(d,0x10))return NULL;
     return ptr(ptr(d,0x10),8*d[0x190]);
 }
+/* The native binder can return without installing a material while the
+   rig is loading. Its slot-zero material references live in the draw
+   groups of the face model. Check the same handles after the call. */
+static int skinAttached(B *rig,B *expected){
+    B *model=ptr(rig,0x28);
+    if(!model || !expected || !num(model,0x330))return 0;
+    B *groups=ptr(model,0x230);
+    U count=num(model,0x32c);
+    if(!groups || !count || count>4096)return 0;
+    int found=0;
+    for(U i=0;i<count;i++){
+        B *group=groups+0x40*i;
+        U n=num(group,0);
+        if(!n)continue;
+        B *handles=ptr(group,8),*keys=ptr(group,0x10);
+        if(n>4096 || !handles || !keys)return 0;
+        for(U j=0;j<n;j++){
+            if(num(keys,4*j))continue;
+            if(ptr(handles,8*j)!=expected)return 0;
+            found=1;
+        }
+    }
+    return found;
+}
 /* The player cache can be flagged before its scene entry and output are
    available. Only a completed material can serve as a fallback. */
 static const char *playerSkinPending(B *m,B *cache){
@@ -208,6 +232,9 @@ static int skinRender(B *m,B *scene,B *ctrl,Preset *p,B *session){
     B asset=skin.asset(p->look[0x90b],p->look[0x968]);
     if(asset>=28)return skinFallback(s,p,"no face texture");
     if(!s->entry){
+        note("Scout %u preset %u, face slot %u, head %u, complexion %u, asset %u, player slot %u",
+             num(p->id,0),(unsigned)p->id[11],id,(unsigned)p->look[0x90b],
+             (unsigned)p->look[0x968],(unsigned)asset,playerId);
         if(entry!=head+0x18)return skinFallback(s,p,"occupied slot");
         /* Instantiate a new graph, including its material children, even
            when two actors have the same head and source asset hash. */
@@ -258,6 +285,15 @@ static int skinRender(B *m,B *scene,B *ctrl,Preset *p,B *session){
         if(other==SKIN_SENT && !otherGraph)return skinWait(s,p,"pending face graph");
         if(!otherGraph || other==1)continue;
         if(otherGraph==s->graph)return skinFallback(s,p,"shared face graph");
+        /* A reserved graph owns its input pair slots as soon as the first
+           pair is attached. Replacing a pair releases the previous owner's
+           references, even if the two outer graph handles are distinct. */
+        if(other==SKIN_RESERVED && num(n,0x28) && ptr(otherGraph,0x28)==d){
+            if(!s->phase || strcmp(s->phase,"shared loading inputs"))
+                note("Scout %u asset %u shares loading inputs with face slot %u",
+                     num(p->id,0),(unsigned)asset,num(n,0x10));
+            return skinWait(s,p,"shared loading inputs");
+        }
         if(other!=SKIN_DRAWN && other!=SKIN_SENT)continue;
         B *otherData=ptr(otherGraph,0x28);
         if(otherData==d)return skinFallback(s,p,"shared face graph");
@@ -273,6 +309,12 @@ static int skinRender(B *m,B *scene,B *ctrl,Preset *p,B *session){
         if(!skin.done(id))return skinWait(s,p,"graphics fence pending");
         if(num(entry,0x10))skin.detach(NULL,scene,id);
         skin.bind(scene,id,rig);
+        if(!skinAttached(rig,output)){
+            if(!s->phase || strcmp(s->phase,"material not attached"))
+                note("Scout %u face slot %u asset %u material not attached, retrying",
+                     num(p->id,0),id,(unsigned)asset);
+            return skinWait(s,p,"material not attached");
+        }
         /* 9 is the terminal stage. Do not let the next update rebind
            the session texture. A new controller begins at stage 1. */
         skinWord(ctrl,0x44,9);

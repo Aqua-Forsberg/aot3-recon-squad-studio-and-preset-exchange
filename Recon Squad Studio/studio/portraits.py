@@ -127,7 +127,8 @@ def resolve(game: Path, folder: Path) -> dict:
             for serial, enum in stock.items() if enum in textures}
 
 
-def _assign(people, looks, stock, textures):
+def _assign(people, looks, stock, textures, *, budget=None):
+    limit, reserved = budget if budget is not None else (99, set())
     occupants = Counter(textures[v][1] for v in stock.values() if v in textures)
     skipped, mapped, records = {}, {}, {}
     valid = defaultdict(list)
@@ -142,7 +143,7 @@ def _assign(people, looks, stock, textures):
             skipped[serial] = "No supported stock portrait for this scout."
             continue
         valid[textures[enum][1]].append((key, enum))
-    free = [x for x in SPARES if textures[x][1] not in occupants]
+    free = [x for x in SPARES if textures[x][1] not in occupants and textures[x][1] not in reserved]
     # One scout can retain the original asset only if all other scouts
     # sharing it have their own route. Include unassigned occupants.
     required, shared, single = [], [], []
@@ -155,8 +156,14 @@ def _assign(people, looks, stock, textures):
     # original owners too, so no shared art changes unless actually needed.
     for key, enum in sorted(required) + sorted(shared) + sorted(single):
         serial = key[0]
+        if len(mapped) >= limit:
+            skipped[serial] = "Outfit Framework has reached its limit of 64 loose files across all mods."
+            continue
         if free:
             target = free.pop(0)
+        elif textures[enum][1] in reserved:
+            skipped[serial] = "Another mod replaces this portrait and no spare slot is available."
+            continue
         elif all(other[0] in mapped for other, _ in valid[textures[enum][1]]):
             target = enum
         else:
@@ -168,11 +175,11 @@ def _assign(people, looks, stock, textures):
     return mapped, _HEADER.pack(b"AOT3PT01", len(records), crc32(body)) + body, skipped
 
 
-def plan(game: Path, folder: Path, people, looks):
+def plan(game: Path, folder: Path, people, looks, *, budget=None):
     """Build serial -> (asset ID, variant), plug-in sidecar and skipped reasons."""
     people = list(people)
     stock, textures = _read_roster(Path(game), Path(folder), people)
-    return _assign(people, looks, stock, textures)
+    return _assign(people, looks, stock, textures, budget=budget)
 
 
 def valid_config(data):
