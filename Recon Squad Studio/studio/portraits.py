@@ -1,6 +1,6 @@
 """Map each recruit to an available portrait texture.
 
-The Steam build selects a portrait ID at 0x3408A90, maps it through
+The Steam build selects a portrait ID at 0x3408C20, maps it through
 archive entry 290 and reads the layout in entry 614. Voice and model
 selection use separate tables.
 """

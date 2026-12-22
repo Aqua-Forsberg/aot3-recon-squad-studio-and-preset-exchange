@@ -11,20 +11,20 @@ static volatile LONG routeReported[SPEAKER_ROUTES][2];
 
 #ifndef SCOUT_NAMES_TEST
 static B *speakerUnit(B *event){
-    B *actor=((B *(*)(B *))(base+0x33ee7e0))(event);
-    return actor ? ((B *(*)(B *))(base+0x2b2f110))(actor):NULL;
+    B *actor=((B *(*)(B *))(base+0x33ee030))(event);
+    return actor ? ((B *(*)(B *))(base+0x2b2ea70))(actor):NULL;
 }
 static W speakerPortrait(B *r){
-    return ((W(*)(B *))(base+0x3408a90))(r);
+    return ((W(*)(B *))(base+0x3408c20))(r);
 }
 static void originalGiven(B *label,W given){
-    ((void(*)(B *,W))(base+0x30cce00))(label,given);
+    ((void(*)(B *,W))(base+0x30cc780))(label,given);
 }
 static Addr originalTalk(B *manager,B *event,B mode){
-    return ((Addr(*)(B *,B *,B))(base+0x2d08b20))(manager,event,mode);
+    return ((Addr(*)(B *,B *,B))(base+0x2d08480))(manager,event,mode);
 }
 static Addr originalQueuedTalk(B *widget,B *text,B *event){
-    return ((Addr(*)(B *,B *,B *))(base+0x2fc1100))(widget,text,event);
+    return ((Addr(*)(B *,B *,B *))(base+0x2fc0a80))(widget,text,event);
 }
 #else
 static B *speakerUnit(B *event);
@@ -59,7 +59,7 @@ static B *eventSpeaker(B *g,B *event,W given,int queued){
         /* An identified actor takes precedence, even on a mismatch. */
         if(unit[0x5e]<100)return g+0x90228+48u*unit[0x5e];
 #ifndef SCOUT_NAMES_TEST
-        if(unit[0x5e]>100)return ((B *(*)(B *))(base+0x3408a10))(unit);
+        if(unit[0x5e]>100)return ((B *(*)(B *))(base+0x3408ba0))(unit);
 #endif
         return NULL;
     }

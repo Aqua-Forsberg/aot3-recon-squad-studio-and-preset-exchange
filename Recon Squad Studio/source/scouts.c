@@ -1,4 +1,4 @@
-/* Recon Squad Looks | AOT3 loader plug-in | Steam build 6B06AA53.
+/* Recon Squad Looks | AOT3 loader plug-in | Steam build 6B220F44.
    Match the current roster to saved appearances, names and portrait IDs
    when AOT3 constructs a recruit model or displays a squad label. */
 #define WIN32_LEAN_AND_MEAN
@@ -36,7 +36,7 @@ static inline U num(const B *p,int pos) { U x; memcpy(&x,p+pos,4); return x; }
 static inline B *ptr(const B *p,int pos) { B *x; memcpy(&x,p+pos,8); return x; }
 static inline void setW(B *p,int pos,W x) { memcpy(p+pos,&x,2); }
 static inline void setP(B *p,int pos,B *x) { memcpy(p+pos,&x,8); }
-static inline B *game(void) { return ptr(base,0x3f675d8); }
+static inline B *game(void) { return ptr(base,0x3f67588); }
 static inline B *rig(B *obj) { return obj ? ptr(obj,obj[0xf1]&2 ? 0xe8:0xe0) : NULL; }
 static B *row(B *g,U key,U stride,U index,U count) {
     U id=num(base,key);
@@ -185,7 +185,7 @@ static Preset *findProfile(W kind,W unitId) {
     return NULL;
 }
 static int add(Preset *s,B *g,W model,B variant) {
-    B *m=row(g,0x3f23234,120,model,2109);
+    B *m=row(g,0x3f23230,120,model,2109);
     if(!m || word(m,0x66)>1221 || s->count>=11 || sourceGroup(word(m,0x66))>=0) return 0;
     s->list[s->count++]=(Asset){model,word(m,0x66),variant};
     return 1;
@@ -198,10 +198,10 @@ static int prepare(Preset *s,B *g){
     for(int i=0;i<10;i++){
         B key=p[0x90b+i], variant=255;
         if(key==255) continue;
-        B *part=row(g,0x3f2390c,6,key,209);
+        B *part=row(g,0x3f23910,6,key,209);
         if(!part) return 0;
         if(i>=6 && p[0x8fc+i-6]<40) {
-            B *acc=row(g,0x3f23a48,16,p[0x8fc+i-6],40);
+            B *acc=row(g,0x3f239d4,16,p[0x8fc+i-6],40);
             if(!acc) return 0;
             if(acc[8]<100) variant=acc[8];
         }
@@ -387,7 +387,7 @@ static Addr spawn(B *gfx,B *d) {
     setW(local,0x36,saved.look[0x8f0]?304:301);
     Scope *old=scope(), current={look,NULL,gfx};
     if(!push(&current)) return constructBody(gfx,d);
-    B *session=ptr(base,0x3f675a0);
+    B *session=ptr(base,0x3f67550);
     B *cache=session ? session+0x1888e8+0x1d0:NULL;
     B *priorFace=session ? ptr(session,0x1888e8+0x90):NULL;
     B previous[16];
@@ -396,7 +396,7 @@ static Addr spawn(B *gfx,B *d) {
     if(cache && hasExtras) memcpy(previous,cache,16);
     Addr ok=constructBody(gfx,local);
     if(cache && hasExtras) memcpy(cache,previous,16);
-    if(session && session==ptr(base,0x3f675a0) && priorFace!=ptr(session,0x1888e8+0x90))
+    if(session && session==ptr(base,0x3f67550) && priorFace!=ptr(session,0x1888e8+0x90))
         setP(session,0x1888e8+0x90,priorFace);
     push(old);
     note("Scout %u, unit %u, slot %u. Model %u, resource %u, local parts %u/%u/%u",num(saved.id,0),id,saved.id[11],

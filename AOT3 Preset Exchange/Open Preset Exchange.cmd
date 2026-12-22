@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-title Preset Exchange 1.0
+title Preset Exchange 1.0.1
 pushd "%~dp0" || exit /b 1
 if not exist "exchange\launch.py" goto incomplete
 set "run=..\aot3mods\runtime\python"

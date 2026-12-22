@@ -15,7 +15,7 @@ import locations
 import savecodec
 import snapshot
 
-BUILD = '7025ed923ee5561d4102f3bcb33739039347076d05e8f7625da41d4d374fee13'
+BUILD = '3882b93ad5047dcb2bf3f2c74914d35eb77ab0e505ce7372e7f38d2c9e2c6bd3'
 DEMO_BUILD = 'caecd8e19186abcce9ea18c6a9ca8a22f42339a54349fa802987f7d6214de24a'
 FORMAT = 'AOT3-LOOK-1'
 CHUNK = '00000003.bin'

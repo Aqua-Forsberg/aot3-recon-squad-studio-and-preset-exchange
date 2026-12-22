@@ -1,65 +1,65 @@
 /* Bindings for the supported Steam build. All offsets are RVAs.
    The model, label and portrait call groups are checked independently. */
 static U faceAssetHash(B asset){
-    B *record=row(game(),0x3f22b48,4,asset,28);
+    B *record=row(game(),0x3f22ae8,4,asset,28);
     return record?num(record,0):0;
 }
 static void nativeBindings(void) {
 #define AT(field,rva) api.field=(__typeof__(api.field))(base+(rva))
-    AT(look,0x33f09b0); AT(body,0x33825b0); AT(editing,0x3382520);
-    AT(request,0x34dbfc0); AT(ready,0x34df2f0); AT(release,0x5e6f00);
-    AT(addModel,0x2b05b00); AT(delModel,0x2b05390);
-    AT(addLinks,0x33a89c0); AT(linksReady,0x33a8290); AT(delLinks,0x33a9070);
-    AT(spawn,0x2a3cea0); AT(bind,0x31f7670); AT(bindPart,0x33fc090);
-    AT(valid,0x10e650); AT(entity,0x10e730); AT(apply,0x32db960);
-    AT(requestBody,0x34dbec0); AT(bodyReady,0x34dc500); AT(releaseBody,0x34dc4a0);
-    AT(root,0x2a30330);
-    AT(recruit,0x3449f90); AT(shade,0x344b210); AT(materials,0x2a3a3d0);
-    AT(face,0x3449db0);
-    AT(unit,0x3403480);
-    AT(releaseUnit,0x31207a0);
+    AT(look,0x33f0200); AT(body,0x3381e00); AT(editing,0x3381d70);
+    AT(request,0x34dc230); AT(ready,0x34df560); AT(release,0x5e6960);
+    AT(addModel,0x2b05460); AT(delModel,0x2b04cf0);
+    AT(addLinks,0x33a8210); AT(linksReady,0x33a7ae0); AT(delLinks,0x33a88c0);
+    AT(spawn,0x2a3c8d0); AT(bind,0x31f6ff0); AT(bindPart,0x33fc220);
+    AT(valid,0x10e5b0); AT(entity,0x10e690); AT(apply,0x32db2e0);
+    AT(requestBody,0x34dc130); AT(bodyReady,0x34dc770); AT(releaseBody,0x34dc710);
+    AT(root,0x2a2fd60);
+    AT(recruit,0x344a120); AT(shade,0x344b3a0); AT(materials,0x2a39e00);
+    AT(face,0x3449f40);
+    AT(unit,0x3403610);
+    AT(releaseUnit,0x3120120);
 #define FACE_AT(field,rva) skin.field=(__typeof__(skin.field))(base+(rva))
-    FACE_AT(asset,0x3383310); FACE_AT(find,0x2a3980); FACE_AT(insert,0x2a3bb0);
+    FACE_AT(asset,0x3382b60); FACE_AT(find,0x2a33e0); FACE_AT(insert,0x2a3610);
     skin.hash=faceAssetHash;
-    FACE_AT(load,0x163e90); FACE_AT(ready,0x166130); FACE_AT(drop,0x169920);
-    FACE_AT(pair,0x34c7270); FACE_AT(input,0x1021bc0); FACE_AT(param,0xf8140);
-    FACE_AT(submit,0x3383f40); FACE_AT(done,0x3384020);
-    FACE_AT(detach,0x3383b40); FACE_AT(bind,0x3384120);
+    FACE_AT(load,0x163df0); FACE_AT(ready,0x166090); FACE_AT(drop,0x169880);
+    FACE_AT(pair,0x34c74e0); FACE_AT(input,0x10215d0); FACE_AT(param,0xf8140);
+    FACE_AT(submit,0x3383790); FACE_AT(done,0x3383870);
+    FACE_AT(detach,0x3383390); FACE_AT(bind,0x3383970);
 #undef FACE_AT
 #undef AT
 }
 typedef struct {U site,original; void *handler;} Link;
-#define L(x) {x,0x33f09b0,look_gate}
-#define R(x) {x,0x33825b0,body_gate}
+#define L(x) {x,0x33f0200,look_gate}
+#define R(x) {x,0x3381e00,body_gate}
 static const Link modelCalls[]={
     /* Face shading calls three more helpers for skin, details and decals.
        Each fetches its own look or root rig again, even after the caller
        has selected the right rig. Route those nested reads as well. */
-    R(0x31facf0),R(0x31fb822),L(0x31fb83b),L(0x31fbe0d),R(0x31fbf55),
+    R(0x31fa670),R(0x31fb1a2),L(0x31fb1bb),L(0x31fb78d),R(0x31fb8d5),
     /* Part flags and face animation selectors. */
-    L(0x31f1e00),L(0x33500b1),L(0x31f6a3d),L(0x337757f),
-    L(0x2a2c87c),L(0x2a3a9c5),L(0x31fcd9c),L(0x31fdd9b),L(0x31fe6ed),
-    L(0x31fe86b),L(0x31fe94b),L(0x33fa26c),L(0x33fa2ae),L(0x33fa4dc),
-    L(0x33fa4fa),L(0x33fa521),L(0x33fa787),L(0x33fa809),L(0x33faa53),
-    L(0x33fbee5),L(0x344a672),
-    R(0x31fc64b),R(0x31fcc67),R(0x31fce3e),R(0x31fcf47),R(0x31fcfe7),
-    R(0x31fd087),R(0x31fd137),R(0x31fd1d7),R(0x31fd277),R(0x31fd317),
-    R(0x31fe835),R(0x31fe915),R(0x31fe9f7),R(0x31fed1a),R(0x31fee62),
-    R(0x31fee99),R(0x31feed0),R(0x31fef07),R(0x31fef4a),R(0x31fef81),
-    R(0x31ff04e),R(0x31ff196),R(0x31ff1cd),R(0x31ff204),R(0x31ff23b),
-    R(0x31ff27e),R(0x31ff2b5),R(0x31ff2ec),R(0x344a189),R(0x344a279),
-    R(0x344b336),R(0x344b3e0),
-    {0x2a2cc2c,0x33fc090,bindPart}, {0x2a2ae82,0x31f7670,bindBody},
-    {0x344b778,0x3449f90,recruit}, {0x344bb14,0x344b210,shade},
-    {0x344bb27,0x3449db0,face}, {0x2998f2b,0x2a3a3d0,materials},
-    {0x33aa60e,0x34df2f0,ready}, {0x33aaa91,0x5e6f00,release},
-    {0x33b5c5c,0x34df2f0,ready}, {0x33b5f86,0x5e6f00,release},
-    {0x33aa7e5,0x34dbfc0,request}, {0x33b6700,0x34dbfc0,request},
+    L(0x31f1780),L(0x334fa31),L(0x31f63bd),L(0x3376dcf),
+    L(0x2a2c2dc),L(0x2a3a3f5),L(0x31fc71c),L(0x31fd71b),L(0x31fe06d),
+    L(0x31fe1eb),L(0x31fe2cb),L(0x33fa3fc),L(0x33fa43e),L(0x33fa66c),
+    L(0x33fa68a),L(0x33fa6b1),L(0x33fa917),L(0x33fa999),L(0x33fabe3),
+    L(0x33fc075),L(0x344a802),
+    R(0x31fbfcb),R(0x31fc5e7),R(0x31fc7be),R(0x31fc8c7),R(0x31fc967),
+    R(0x31fca07),R(0x31fcab7),R(0x31fcb57),R(0x31fcbf7),R(0x31fcc97),
+    R(0x31fe1b5),R(0x31fe295),R(0x31fe377),R(0x31fe69a),R(0x31fe7e2),
+    R(0x31fe819),R(0x31fe850),R(0x31fe887),R(0x31fe8ca),R(0x31fe901),
+    R(0x31fe9ce),R(0x31feb16),R(0x31feb4d),R(0x31feb84),R(0x31febbb),
+    R(0x31febfe),R(0x31fec35),R(0x31fec6c),R(0x344a319),R(0x344a409),
+    R(0x344b4c6),R(0x344b570),
+    {0x2a2c68c,0x33fc220,bindPart}, {0x2a2a8e2,0x31f6ff0,bindBody},
+    {0x344b908,0x344a120,recruit}, {0x344bca4,0x344b3a0,shade},
+    {0x344bcb7,0x3449f40,face}, {0x299897b,0x2a39e00,materials},
+    {0x33a9e5e,0x34df560,ready}, {0x33aa2e1,0x5e6960,release},
+    {0x33b54ac,0x34df560,ready}, {0x33b57d6,0x5e6960,release},
+    {0x33aa035,0x34dc230,request}, {0x33b5f50,0x34dc230,request},
     /* Mission unit descriptor, stride 0xc8. The base resource request
        is recorded in its list at +0xa8 and polled and freed by that list. */
-    {0x311a5e3,0x34dbfc0,requestUnit}, {0x311ae8a,0x34df2f0,ready},
-    {0x3119dab,0x31207a0,releaseUnit},
-    {0x2af298f,0x2a3cea0,spawn}
+    {0x3119f63,0x34dc230,requestUnit}, {0x311a80a,0x34df560,ready},
+    {0x311972b,0x3120120,releaseUnit},
+    {0x2af22ef,0x2a3c8d0,spawn}
 };
 #undef L
 #undef R
@@ -67,20 +67,20 @@ static const Link modelCalls[]={
 static const Link nameCalls[]={SCOUT_NAME_LINKS};
 static const Link portraitCalls[]={HUD_SITES};
 static const Link mapCalls[]={
-    {0x3025d4d,0x30cce00,scoutMapGate}
+    {0x30256cd,0x30cc780,scoutMapGate}
 };
 static const Link calloutCalls[]={
-    {0x2bf7984,0x30cce00,scoutLiveGate},
-    {0x2bf7996,0x30cce00,scoutLiveGate},
-    {0x2bf79a8,0x30cce00,scoutLiveGate},
-    {0x2bf70ef,0x30cce00,scoutHistoryGate}
+    {0x2bf72e4,0x30cc780,scoutLiveGate},
+    {0x2bf72f6,0x30cc780,scoutLiveGate},
+    {0x2bf7308,0x30cc780,scoutLiveGate},
+    {0x2bf6a4f,0x30cc780,scoutHistoryGate}
 };
 static const Link talkCalls[]={
-    {0x3364913,0x2d08b20,scoutTalk},
-    {0x33a5bcf,0x2fc1100,scoutQueuedTalk},
-    {0x2f54777,0x30ca520,scoutTalkLabel},
-    {0x2f54784,0x30ca520,scoutTalkLabel},
-    {0x2f54791,0x30ca520,scoutTalkLabel}
+    {0x3364293,0x2d08480,scoutTalk},
+    {0x33a541f,0x2fc0a80,scoutQueuedTalk},
+    {0x2f540f7,0x30c9ea0,scoutTalkLabel},
+    {0x2f54104,0x30c9ea0,scoutTalkLabel},
+    {0x2f54111,0x30c9ea0,scoutTalkLabel}
 };
 _Static_assert(CALLS(nameCalls)==SCOUT_NAME_COUNT,"scout label sites");
 _Static_assert(CALLS(portraitCalls)==HUD_SITE_COUNT,"scout portrait sites");
@@ -141,10 +141,10 @@ static int selectFeatures(const WCHAR *path){
 #undef CALLS
 static int gameVersion(const WCHAR *path) {
     static const B expected[32]={
-        0x70,0x25,0xed,0x92,0x3e,0xe5,0x56,0x1d,0x41,0x02,0xf3,0xbc,0xb3,0x37,0x39,0x03,
-        0x93,0x47,0x07,0x6d,0x05,0xe8,0xf7,0x62,0x5d,0xa4,0x1d,0x4d,0x37,0x4f,0xee,0x13};
+        0x38,0x82,0xb9,0x3a,0xd5,0x04,0x7d,0xcb,0x2b,0xf3,0xf2,0xc7,0x49,0x14,0xd3,0x5e,
+        0xb7,0x7a,0xb0,0xe5,0x05,0xce,0x73,0x72,0xe7,0xf3,0x8d,0x2c,0x9e,0x2c,0x6b,0xd3};
     IMAGE_NT_HEADERS64 *nt=(void *)(base+((IMAGE_DOS_HEADER *)base)->e_lfanew);
-    if(nt->FileHeader.TimeDateStamp!=0x6b06aa53 || nt->OptionalHeader.SizeOfImage!=0x435c000) return 0;
+    if(nt->FileHeader.TimeDateStamp!=0x6b220f44 || nt->OptionalHeader.SizeOfImage!=0x4395000) return 0;
     HANDLE f=CreateFileW(path,GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_DELETE,NULL,OPEN_EXISTING,0,NULL);
     if(f==INVALID_HANDLE_VALUE) return 0;
     DWORD size=GetFileSize(f,NULL);
@@ -250,7 +250,7 @@ __declspec(dllexport) void __cdecl AOT3Plugin_Init(int loaderVersion) {
         note("Unable to activate renderer. Original game behavior retained");
         return;
     }
-    note("Recon Squad Looks 1.3.4 loaded by AOT3 Mod Loader %d with %u snapshots, %u names, %u portrait routes",
+    note("Recon Squad Looks 1.3.5 loaded by AOT3 Mod Loader %d with %u snapshots, %u names, %u portrait routes",
          loaderVersion,total,nameCount,hudCount);
 }
 

@@ -176,16 +176,16 @@ static int scoutNameParams(B *label,B *r,W tid){
     return last && last[0]==13 && num(last,4)==word(r,0x14);
 }
 
-/* +30C4BB0 is the native string-view setter. It performs the same
-   parameter-copy and cache update as +30CA520 before +30B8760, but
+/* +30C4530 is the native string-view setter. It performs the same
+   parameter-copy and cache update as +30C9EA0 before +30B80E0, but
    receives text directly. Distinct keys prevent one recycled label
    from showing the previous scout's alias when their name IDs match. */
 #ifndef SCOUT_NAMES_TEST
 static void originalName(B *label,W tid){
-    ((void(*)(B *,W))(base+0x30ca520))(label,tid);
+    ((void(*)(B *,W))(base+0x30c9ea0))(label,tid);
 }
 static void literalName(B *label,const ScoutText *text,U key){
-    ((void(*)(B *,const ScoutText *,U))(base+0x30c4bb0))(label,text,key);
+    ((void(*)(B *,const ScoutText *,U))(base+0x30c4530))(label,text,key);
 }
 #else
 static void originalName(B *label,W tid);
@@ -223,15 +223,15 @@ NAME_GATE(rsi)
 /* The name group is optional. Do not enable a partial or unverified group. */
 #define SCOUT_NAME_COUNT 11
 #define SCOUT_NAME_LINKS \
-    {0x2c18733,0x30ca520,scoutName_r15}, \
-    {0x2c1ba4b,0x30ca520,scoutName_rbp}, \
-    {0x2c1c046,0x30ca520,scoutName_rbp}, \
-    {0x2c37caf,0x30ca520,scoutName_rbp}, \
-    {0x2c5b6d0,0x30ca520,scoutName_rsi}, \
-    {0x2c5f448,0x30ca520,scoutName_r14}, \
-    {0x2ce8b03,0x30ca520,scoutName_r12}, \
-    {0x2ce98fe,0x30ca520,scoutName_r15}, \
-    {0x2e64f99,0x30ca520,scoutName_r15}, \
-    {0x2f7d67c,0x30ca520,scoutName_r14}, \
-    {0x2f85849,0x30ca520,scoutName_rbp},
+    {0x2c18093,0x30c9ea0,scoutName_r15}, \
+    {0x2c1b3ab,0x30c9ea0,scoutName_rbp}, \
+    {0x2c1b9a6,0x30c9ea0,scoutName_rbp}, \
+    {0x2c3760f,0x30c9ea0,scoutName_rbp}, \
+    {0x2c5b030,0x30c9ea0,scoutName_rsi}, \
+    {0x2c5eda8,0x30c9ea0,scoutName_r14}, \
+    {0x2ce8463,0x30c9ea0,scoutName_r12}, \
+    {0x2ce925e,0x30c9ea0,scoutName_r15}, \
+    {0x2e64919,0x30c9ea0,scoutName_r15}, \
+    {0x2f7cffc,0x30c9ea0,scoutName_r14}, \
+    {0x2f851c9,0x30c9ea0,scoutName_rbp},
 #endif

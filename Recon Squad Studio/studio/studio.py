@@ -17,7 +17,7 @@ import profiles
 import roster
 import snapshot
 
-BUILD = "7025ed923ee5561d4102f3bcb33739039347076d05e8f7625da41d4d374fee13"
+BUILD = "3882b93ad5047dcb2bf3f2c74914d35eb77ab0e505ce7372e7f38d2c9e2c6bd3"
 PLUGIN = Path('plugins/ScoutLooks.dll')
 CONFIG = Path('aot3mods/ScoutLooks/scouts.bin')
 NAMES = CONFIG.with_name('names.bin')
@@ -28,9 +28,10 @@ PORTRAIT_PATHS = (ROUTES, *portrait_pack.PATHS, portrait_layout.MANIFEST)
 CAP = cap99.ARC_PATH
 BINARY = Path(__file__).with_name('ScoutLooks.dll')
 CAP_HASH = cap99.SHA256
-PLUGIN_HASH = '85da011a34f0cb68ab465dffd42b201c54382dfb4f2c7d99481228858926a0af'
+PLUGIN_HASH = '84f43b8f59c39c3aacfd40139ac27ab985335c2edbcc5de994ae524e470e45fc'
 # Only upgrade recognized ScoutLooks releases.
 PREVIOUS_PLUGIN_HASHES = {
+    '85da011a34f0cb68ab465dffd42b201c54382dfb4f2c7d99481228858926a0af',  # Studio 1.3.4
     'bc50189d08b8d0885377ce69d513103e6cdb81c566ae4814b7b396b075a4c16d',  # Face Test 2
     '9d1c8d2bb3f22c969933034cf57cffc86b0d86d74e22e7b5f8a0e46e1e507e90',  # Studio 1.3.4 compatibility test
     'ad943d89ed550a1b0a4661197d25d244e28a17e6a1c0943959538477d701fe98',  # Studio 1.3.3

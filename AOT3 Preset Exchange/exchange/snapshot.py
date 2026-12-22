@@ -14,7 +14,7 @@ _PARAMS = "19D9189A"
 _PARAM = struct.Struct("<ifI")
 _PITCH = (-200, -100, 0, 100, 200)
 
-# Steam 6B06AA53, native writer +32BC850 / reader +32BDC80. Explicit keys
+# Steam 1.04.00, native writer +32BC1D0 / reader +32BD600. Explicit keys
 # keep the mapping stable if a save editor rewrites the JSON member order.
 _BYTE_GROUPS = {
     0x8F0: ("1F36F670", "EC676665", "5981CC8A", "19D1E319", "C9B973BD",

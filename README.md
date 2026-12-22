@@ -2,13 +2,15 @@
 
 Two Windows tools for custom characters in *Attack on Titan 3*. Recon Squad Studio gives recruited scouts individual names, appearances and portraits. Preset Exchange lets players share a character design between saves, including designs made in the Steam demo.
 
-[1.3.4 release notes](https://github.com/Aqua-Forsberg/aot3-recon-squad-studio-and-preset-exchange/releases/tag/v1.3.4) · [Studio guide](Recon%20Squad%20Studio/START%20HERE.txt) · [Preset Exchange guide](AOT3%20Preset%20Exchange/START%20HERE.txt)
+**Steam 1.04.00 · Windows x64 · AOT3 Mod Loader 1.0.27** · [Release notes](https://github.com/Aqua-Forsberg/aot3-recon-squad-studio-and-preset-exchange/releases/tag/v1.3.5)
 
-**[Download both tools](https://github.com/Aqua-Forsberg/aot3-recon-squad-studio-and-preset-exchange/releases/download/v1.3.4/AOT3-Recon-Squad-Studio-and-Preset-Exchange-1.3.4.zip)** · [Studio 1.3.4](https://github.com/Aqua-Forsberg/aot3-recon-squad-studio-and-preset-exchange/releases/download/v1.3.4/Recon-Squad-Studio-1.3.4.zip) · [Preset Exchange 1.0](https://github.com/Aqua-Forsberg/aot3-recon-squad-studio-and-preset-exchange/releases/download/v1.3.4/AOT3-Preset-Exchange-1.0.zip)
+**[Download both tools](https://github.com/Aqua-Forsberg/aot3-recon-squad-studio-and-preset-exchange/releases/download/v1.3.5/AOT3-Recon-Squad-Studio-and-Preset-Exchange-1.3.5.zip)** · [Studio 1.3.5](https://github.com/Aqua-Forsberg/aot3-recon-squad-studio-and-preset-exchange/releases/download/v1.3.5/Recon-Squad-Studio-1.3.5.zip) · [Preset Exchange 1.0.1](https://github.com/Aqua-Forsberg/aot3-recon-squad-studio-and-preset-exchange/releases/download/v1.3.5/AOT3-Preset-Exchange-1.0.1.zip)
 
-[Скачать Studio с инструкцией на русском](https://github.com/Aqua-Forsberg/aot3-recon-squad-studio-and-preset-exchange/releases/download/v1.3.4/Recon-Squad-Studio-1.3.4-clarkkent-RU-1.0.3.zip) · [Русификатор clarkkent 1.0.3 и установка](README-RU.md)
+[Скачать Studio 1.3.5 с инструкцией на русском](https://github.com/Aqua-Forsberg/aot3-recon-squad-studio-and-preset-exchange/releases/download/v1.3.5/Recon-Squad-Studio-1.3.5-RU.zip) · [Downloads for the previous Steam build](https://github.com/Aqua-Forsberg/aot3-recon-squad-studio-and-preset-exchange/releases/tag/v1.3.4)
 
-## Recon Squad Studio 1.3.4
+[Studio guide](Recon%20Squad%20Studio/START%20HERE.txt) · [Preset Exchange guide](AOT3%20Preset%20Exchange/START%20HERE.txt) · [Инструкция на русском](README-RU.md)
+
+## Recon Squad Studio 1.3.5
 
 Each recruit keeps a copy of the assigned preset. A single preset slot can supply a whole squad, one design at a time. Replacing the design in that slot leaves existing scouts unchanged.
 
@@ -16,13 +18,11 @@ Each recruit keeps a copy of the assigned preset. A single preset slot can suppl
 - **Portraits** are rendered from the assigned look and the game's character creator assets. The preview shows both the full portrait and the minimap icon. **Show other side** switches the camera to reveal details such as an earring, scar or braid.
 - **Recon Squad 99** optionally raises the recruitment limit from 50 to 99. The deployment limit stays the same. Back up the save before exceeding 50 recruits and keep the cap installed for that save.
 
-### What's new in 1.3.4
+### Steam 1.04.00
 
-ScoutLooks checks whether each scout's face material reached the model and retries an incomplete attachment. When two faces share temporary data during loading, the second waits until its data is available. These checks cover the loading failures investigated in Face Test 2.
+Update both editor folders if you use both tools. Preset Exchange 1.0.1 works with existing `.aot3look` files and slot backups. The Steam demo supports export only.
 
-Studio also reads rosters translated by clarkkent 1.0.3. It keeps the translated menu graphics when building automatic portraits. [Инструкция на русском](README-RU.md)
-
-To update from 1.3.3, Face Test 2 or the compatibility build, close the game, replace the **Recon Squad Studio** folder, then choose **Load roster** and **Apply mod**. Studio backs up the old plug-in and installs ScoutLooks 1.3.4. The Russian fixes are part of every 1.3.4 download of Studio.
+ScoutLooks 1.3.5 updates model loading, face textures, portrait selection and scout labels for the new game executable. In Studio, choose **Load roster** and **Apply mod** once to update the installed plug-in. Studio backs up the previous release and keeps existing assignments.
 
 ### Portraits
 
@@ -34,7 +34,7 @@ Portraits also use the selected top, jacket, goggles and earring placement. In *
 
 To refresh existing portraits, select **Automatic portraits** and choose **Apply mod** with the game closed. Studio uses each recruit’s stored copy, even if the original preset slot has since been reused.
 
-## Preset Exchange 1.0
+## Preset Exchange 1.0.1
 
 **Export selected look** saves the active character or a numbered preset as an `.aot3look` file. **Import into slot** writes the design to one of the ten full-game preset slots. Preset Exchange backs up the appearance file before each import. **Restore slot** restores just the selected slot.
 
@@ -45,7 +45,7 @@ The Steam demo supports export. The [demo setup](AOT3%20Preset%20Exchange/START%
 1. Close the game and both tools. Install the [full AOT3 Mod Loader package](https://aot3-ai-companions-docs.pages.dev/install/) beside `AOT3.exe`. The launchers use its Python runtime with Tk, NumPy and Pillow.
 2. Extract the combined download or either individual tool beside `AOT3.exe`. For an upgrade, replace the tool folders and keep `aot3mods` and `plugins` in place.
 3. Run `Open Recon Squad Studio.cmd` or `Open Preset Exchange.cmd` and select the intended save. Manual saves and autosaves can contain different presets.
-4. In Studio, choose **Apply mod** once after upgrading to install ScoutLooks 1.3.4. Existing names and appearance assignments carry over. Restart the game after applying changes.
+4. In Studio, choose **Apply mod** once after upgrading to install ScoutLooks 1.3.5. Existing names and appearance assignments carry over. Restart the game after applying changes.
 
 ### Combining mods
 
@@ -54,10 +54,11 @@ Install the other mods first. After changing outfits or accessories, run the rel
 | Mod | Setup |
 | --- | --- |
 | Skill Capacity +500 (BPS 0.2) | Apply the skill patch first. In Studio, select **Install Recon Squad 99** or **Refresh Recon Squad 99**. Confirm that the review includes the bonus. Refresh again after removing the bonus. |
-| Outfit Framework standalone 1.2.0 or 1.3.0, or Mod Loader edition 0.4.0 | Choose one edition. Install outfit packs before applying portraits. The Mod Loader edition may need two game starts to show new resources. |
-| Play As Outfits 0.4.3 | Run the picker before Accessory Loader. Keep the shared face journal. Of the framework versions supported by Studio, standalone 1.3.0 meets the picker's requirements. |
-| Accessory Loader 1.6 | Press **Install** after changing outfits or accessories. Some Play As Outfits variants may stay on the first look, so start with one look per character. |
-| clarkkent Russian translation 1.0.3 | Load the roster and reapply Studio after installing or removing the translation. |
+| Outfit Framework standalone 1.5.0 | With custom outfit slots in use, **Automatic portraits** requires Standalone 1.5.0. Choose **Original portraits** with the Mod Loader edition, which takes precedence if both editions are installed. |
+| Play As Outfits 0.4.11 | Use the Head Hider package for Mod Loader and run the picker before Accessory Loader. Keep the shared face journal. |
+| Accessory Loader 1.7.4 | Run **Install** after changing outfits or accessories. The loader reads up to 32 outfit packs. |
+| AI Companions 0.1.31 | Requires Menu Creation 0.1.9 in addition to the loader. Its declared calls are separate from ScoutLooks. |
+| Russian names | Studio recognizes the clarkkent 1.0.3 name tables. The 1.0.3 translation installer targets an earlier Steam build. |
 
 With active Outfit Framework slots, Studio writes individual textures to `mods/Scout Portraits`. The framework accepts **64 loose files across all mods**. Studio lists scouts keeping their existing portraits if there is no space left. The recruitment cap is independent of this limit.
 
@@ -103,12 +104,12 @@ For missing face textures, copy `ScoutLooks.log` from the game folder before res
 
 The [build guide](Recon%20Squad%20Studio/source/BUILD.txt) covers the Zig 0.13.0 compiler command, plug-in modules and SHA-256 verification. The editors run from the Python files in their respective tool folders.
 
-### SHA-256 for 1.3.4
+### SHA-256 for 1.3.5
 
 | File | SHA-256 |
 | --- | --- |
-| `AOT3-Recon-Squad-Studio-and-Preset-Exchange-1.3.4.zip` | `0d1b91883d34ad017055a1feaf4b985b675df482ee4a5d302ab81b0a05198f5f` |
-| `Recon-Squad-Studio-1.3.4.zip` | `20a06fd3ce953ab6b30a2eca3d39411c6c48130e8f89c794846a01620cfba950` |
-| `Recon-Squad-Studio-1.3.4-clarkkent-RU-1.0.3.zip` | `6bfbde76a204e95c5c2e12600982f3af3ac672fe4e7b1fd5023f7640bc64446f` |
-| `AOT3-Preset-Exchange-1.0.zip` | `0d71f95e776f856c5749c33583ddc44c2ffe007d9b51e06e3f70773b899b6a8e` |
-| `ScoutLooks.dll` | `85da011a34f0cb68ab465dffd42b201c54382dfb4f2c7d99481228858926a0af` |
+| `AOT3-Recon-Squad-Studio-and-Preset-Exchange-1.3.5.zip` | `1ac917dabc01f8295caa158d71cfd426b96aa45a7ce7fb2807e917a28efbb9a2` |
+| `Recon-Squad-Studio-1.3.5.zip` | `475a8f5993b1c30e30e8dff7ca354f84611ac7374e7047e4cee880cc4ce27772` |
+| `Recon-Squad-Studio-1.3.5-RU.zip` | `4b389df799e8824bb42fc86c2440a75ff3adab2f3cca12c324a59a361975ec35` |
+| `AOT3-Preset-Exchange-1.0.1.zip` | `8f5e8ffe9b57b50c15e2290b9ce69258bba3949c68e1b5a49637b00cd83f6449` |
+| `ScoutLooks.dll` | `84f43b8f59c39c3aacfd40139ac27ab985335c2edbcc5de994ae524e470e45fc` |

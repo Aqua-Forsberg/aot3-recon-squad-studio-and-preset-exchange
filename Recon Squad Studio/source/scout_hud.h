@@ -1,7 +1,7 @@
-/* Optional portrait routing for ScoutLooks on Steam build 6B06AA53.
+/* Optional portrait routing for ScoutLooks on Steam build 6B220F44.
    The original selector receives a squad record, not a character model.
-   At +2948B18 the game gets it from the unit (+5E roster index), then
-   stores the resulting portrait enum at unit+4E. At +30AEAC4 the menu
+   At +2948528 the game gets it from the unit (+5E roster index), then
+   stores the resulting portrait enum at unit+4E. At +30AE444 the menu
    converts this same enum to a texture index through archive table 290.
    Returning a bound enum keeps the native mask, positioning and badge. */
 #ifndef SCOUT_HUD_H
@@ -9,8 +9,8 @@
 
 enum { HUD_SITE_COUNT = 2, HUD_LIMIT = 16 + MAX_SCOUTS * 16 };
 #define HUD_SITES \
-    {0x2948b25,0x3408a90,scoutPortrait}, \
-    {0x30aeac4,0x3408a90,scoutPortrait},
+    {0x2948535,0x3408c20,scoutPortrait}, \
+    {0x30ae444,0x3408c20,scoutPortrait},
 
 typedef struct { Preset *profile; W stock, target; } HudRecord;
 static HudRecord hudRows[MAX_SCOUTS];
@@ -93,7 +93,7 @@ static W hudChoice(B *record,W stock) {
 }
 
 static W scoutPortrait(B *record) {
-    W (*original)(B *)=(W (*)(B *))(base+0x3408a90);
+    W (*original)(B *)=(W (*)(B *))(base+0x3408c20);
     W stock=original(record);
     return hudChoice(record,stock);
 }

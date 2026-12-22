@@ -32,7 +32,7 @@ def _tables(game_directory=None):
     # Same save codec in both Steam releases. Only the placement of the
     # local tables differs. The same combined fingerprint must still match.
     executable = directory / "AOT3.exe"
-    shifts = (0, 0, 0)
+    shifts = (-0x400, -0x400, 0x46A0)  # Steam 1.04.00
     if not executable.is_file() and (directory / "AOT3_Demo.exe").is_file():
         executable = directory / "AOT3_Demo.exe"
         shifts = (0x2CE0, 0x120D0, 0x17260)

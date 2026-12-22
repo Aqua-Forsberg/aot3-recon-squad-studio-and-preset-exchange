@@ -10,7 +10,7 @@ from decode_aot3_save import dec_archive, enc_archive
 ARC_PATH = Path("asset/archive/z_ReconSquad99.arc")
 SHA256 = "4d81323b06045e5d32b92dea4610e512916a5969ae888fa025d14d1d69365a84"
 PLUS500_SHA256 = "23bd6d96c1baadfa5653d61866f57dac33afb6234645a2eb84f58c1655d0200a"
-_EXE_SHA = "7025ed923ee5561d4102f3bcb33739039347076d05e8f7625da41d4d374fee13"
+_EXE_SHA = "3882b93ad5047dcb2bf3f2c74914d35eb77ab0e505ce7372e7f38d2c9e2c6bd3"
 _STOCK_SHA = "8ac92337e6714ca8a844ffc92b498eb178709c9fca17cab3866135f8d69be99d"
 # Skill Capacity +500 BPS 0.2 changes float 51 in the same entry as the
 # recruitment cap. Each input has one verified output with only float 49 changed.

@@ -15,13 +15,9 @@ import portrait_pack as pack
 
 MANIFEST = Path('aot3mods/ScoutLooks/portrait-layout.json')
 LOOSE = Path('mods/Scout Portraits/afbec60c')
-_STANDALONE = {
-    'c0dd0a797bb20fd1d73fa27127c28346aa47503f43659f47cbd92d32bb2ee581',  # 1.3.0
-    '258a1a325a239aed6aeed24814bed4a4a4afb6704313a076b639a426d7d04647',  # 1.2.0
-}
-_LOADER = {'96def96d1d3c7fde6ecb83063de697d3f40fccb7fceecda2de2abeaf96bdc0bc'}
+_STANDALONE_150 = '29b28daabe3afd6a7d2b7ee7fbbd16390e1677ed6bca66dcee776a1377ac4b29'
 _HEX = re.compile(r'[a-fA-F0-9]{8}')
-_FILE = re.compile(r'([a-fA-F0-9]{8})(?:\.bin|\+.*\.patch)', re.I)
+_FILE = re.compile(r'([a-fA-F0-9]{8})(?:\.bin|\+.+\.patch)', re.I)
 
 
 def _sha(data):
@@ -49,11 +45,10 @@ def _has_parent(path):
 
 
 def framework(game):
-    dll = game / 'plugins/outfit_framework.dll'
-    digest = _LOADER
-    if not dll.is_file():
-        dll, digest = game / 'winmm.dll', _STANDALONE
-    if not dll.is_file():
+    # Standalone defers to the Mod Loader edition when both are installed.
+    plugin = (game / 'plugins/outfit_framework.dll').is_file()
+    dll = game / 'winmm.dll'
+    if not plugin and not dll.is_file():
         return False
     root = game / 'aot3mods/outfits'
     # Previously used slots remain registered when a pack is removed.
@@ -72,9 +67,12 @@ def framework(game):
                 raise ValueError('Check slots.json in Outfit Framework or choose Original portraits.') from exc
     if not active and not any(_has_parent(p) for p in root.glob('*/*.pack') if p.is_file()):
         return False
-    if dll.stat().st_size > 8 << 20 or _sha(dll.read_bytes()) not in digest:
-        raise ValueError('Automatic portraits support Outfit Framework standalone 1.2.0, 1.3.0 or '
-                         'Mod Loader 0.4.0. Choose Original portraits with this build.')
+    if plugin:
+        raise ValueError('The Mod Loader edition of Outfit Framework takes precedence. '
+                         'Choose Original portraits or use Outfit Framework standalone 1.5.0.')
+    if dll.stat().st_size != 405504 or _sha(dll.read_bytes()) != _STANDALONE_150:
+        raise ValueError('Automatic portraits require Outfit Framework standalone 1.5.0 '
+                         'when outfit slots are in use. Choose Original portraits with this build.')
     return True
 
 

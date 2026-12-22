@@ -1,23 +1,18 @@
-/* Interoperability with the optional sub-outfit feature of Outfit Framework.
-   The supported versions install one callback group before ScoutLooks starts.
-   Unknown releases and incomplete groups keep the standard call checks. */
+/* Outfit Framework installs five sub-outfit callbacks and four menu and
+   cutscene jumps before ScoutLooks starts. Only acquire and body are shared. */
+enum { OF_CALLBACKS=5,OF_CALLBACK_BYTES=32 };
 typedef struct {
     const WCHAR *relative;
     const char *release;
     DWORD size;
-    U acquireRva;
+    U callbacks[OF_CALLBACKS];
     B digest[32];
 } OutfitVersion;
 static const OutfitVersion outfitVersions[]={
-    {L"winmm.dll","standalone 1.3.0",372736,0x1110,
-     {0xc0,0xdd,0x0a,0x79,0x7b,0xb2,0x0f,0xd1,0xd7,0x3f,0xa2,0x71,0x27,0xc2,0x83,0x46,
-      0xaa,0x47,0x50,0x3f,0x43,0x65,0x9f,0x47,0xcb,0xd9,0x2d,0x32,0xbb,0x2e,0xe5,0x81}},
-    {L"winmm.dll","standalone 1.2.0",356864,0x1110,
-     {0x25,0x8a,0x1a,0x32,0x5a,0x23,0x9a,0xed,0x6a,0xee,0xd2,0x48,0x14,0xbe,0xd4,0xa4,
-      0xa4,0xaf,0xb6,0x70,0x43,0x13,0xa0,0x76,0xb6,0x39,0xa4,0x26,0xd7,0xd0,0x46,0x47}},
-    {L"plugins\\outfit_framework.dll","Mod Loader 0.4.0",192512,0x1000,
-     {0x96,0xde,0xf9,0x6d,0x1d,0x3c,0x7f,0xde,0x6e,0xcb,0x83,0x06,0x3d,0xe6,0x97,0xd3,
-      0xf4,0x0f,0xcc,0xb7,0xfc,0xee,0xcd,0xa2,0xde,0x2a,0xbe,0xaf,0x96,0xbd,0xc0,0xbc}}
+    /* Acquire, wardrobe preload, body, live appearance and wardrobe close. */
+    {L"winmm.dll","standalone 1.5.0",405504,{0x1200,0x1220,0x1240,0x1110,0x11a0},
+     {0x29,0xb2,0x8d,0xaa,0xbe,0x3a,0xfd,0x6a,0x7d,0x2b,0x7e,0xe7,0xfb,0xbd,0x16,0x39,
+      0x0e,0x16,0x77,0xed,0x6b,0xca,0x66,0xdc,0xee,0x77,0x6a,0x13,0x77,0xac,0x4b,0x29}}
 };
 typedef struct {
     const OutfitVersion *version;
@@ -33,8 +28,7 @@ static int outfitPathMatches(const WCHAR *gamePath,const WCHAR *modulePath,const
     return !_wcsnicmp(gamePath,modulePath,n) && !_wcsicmp(modulePath+n,relative);
 }
 
-/* Check the on-disk release as well as the three loaded callback entries.
-   These builds have no relocations in their first 32 bytes per callback. */
+/* Each callback has a relocation-free prefix in the first page of .text. */
 static const OutfitVersion *outfitRelease(const WCHAR *gamePath,const WCHAR *modulePath,
                                          const B *image,const B *disk,DWORD size) {
     B digest[32];
@@ -56,8 +50,12 @@ static const OutfitVersion *outfitRelease(const WCHAR *gamePath,const WCHAR *mod
     if(hash)BCryptDestroyHash(hash);
     BCryptCloseAlgorithmProvider(alg,0);
     if(!ok)return NULL;
-    /* .text starts at RVA 0x1000, file offset 0x400 in each allowed build. */
-    return !memcmp(image+v->acquireRva,disk+v->acquireRva-0xc00,96)?v:NULL;
+    /* .text starts at RVA 0x1000, file offset 0x400. */
+    for(unsigned i=0;i<OF_CALLBACKS;i++){
+        U rva=v->callbacks[i];
+        if(memcmp(image+rva,disk+(rva-0xc00),OF_CALLBACK_BYTES))return NULL;
+    }
+    return v;
 }
 
 static const OutfitVersion *checkOutfitImage(const WCHAR *gamePath,HMODULE owner) {
@@ -73,13 +71,13 @@ static const OutfitVersion *checkOutfitImage(const WCHAR *gamePath,HMODULE owner
     if(!VirtualQuery(start,&info,sizeof info) || info.State!=MEM_COMMIT ||
        info.Type!=MEM_IMAGE || info.AllocationBase!=owner ||
        info.Protect!=PAGE_EXECUTE_READ ||
-       (Addr)start+0x170>(Addr)info.BaseAddress+info.RegionSize)return NULL;
+       (Addr)start+0x1000>(Addr)info.BaseAddress+info.RegionSize)return NULL;
     HANDLE f=CreateFileW(path,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,
                          FILE_ATTRIBUTE_NORMAL,NULL);
     if(f==INVALID_HANDLE_VALUE)return NULL;
     LARGE_INTEGER size;
     const OutfitVersion *v=NULL;
-    if(GetFileSizeEx(f,&size) && size.QuadPart>0 && size.QuadPart<=372736) {
+    if(GetFileSizeEx(f,&size) && size.QuadPart==outfitVersions[0].size) {
         B *disk=malloc((size_t)size.QuadPart);
         DWORD got;
         if(disk && ReadFile(f,disk,(DWORD)size.QuadPart,&got,NULL) && got==size.QuadPart)
@@ -90,22 +88,22 @@ static const OutfitVersion *checkOutfitImage(const WCHAR *gamePath,HMODULE owner
     return v;
 }
 
-enum { OF_ACQUIRE=0x33b6700,OF_WARDROBE=0x3384744,OF_BODY=0x2af298f };
+enum { OF_ACQUIRE=0x33b5f50,OF_WARDROBE=0x3383f94,OF_BODY=0x2af22ef };
 static Addr outfitTarget(U site){
     return (Addr)base+site+5+(intptr_t)(int32_t)num(base+site,1);
 }
 
-/* Matching all seven linked sites also distinguishes a partial installation
-   from the supported layout. The wardrobe and menu links stay with OFW. */
+/* All nine sites must point into the same sub-outfit page. */
 static int outfitSites(const B *page) {
     static const struct { U site; W offset; B size; } sites[]={
         {OF_ACQUIRE,0,5},{OF_WARDROBE,16,5},{OF_BODY,32,5},
-        {0x2c97dc2,0x40,8},{0x351dff1,0x100,6},
-        {0x30c8eab,0x180,7},{0x331b027,0x200,9}
+        {0x351e24c,48,5},{0x351f360,64,5},
+        {0x2c97722,0x60,8},{0x351e261,0x100,6},
+        {0x30c882b,0x180,7},{0x331a9a7,0x240,9}
     };
     for(unsigned i=0;i<CALLS(sites);i++){
         const B *at=base+sites[i].site;
-        if(*at!=(i<3?0xe8:0xe9) ||
+        if(*at!=(i<OF_CALLBACKS?0xe8:0xe9) ||
            outfitTarget(sites[i].site)!=(Addr)page+sites[i].offset)return 0;
         for(unsigned j=5;j<sites[i].size;j++)if(at[j]!=0x90)return 0;
     }
@@ -118,9 +116,9 @@ static int outfitPage(const B *page) {
            info.Type==MEM_PRIVATE && info.Protect==PAGE_EXECUTE_READ;
 }
 static int outfitEntries(const OutfitGroup *group) {
-    for(unsigned i=0;i<3;i++){
+    for(unsigned i=0;i<OF_CALLBACKS;i++){
         const B *entry=group->page+16*i;
-        const B *expected=(const B *)group->owner+group->version->acquireRva+i*32;
+        const B *expected=(const B *)group->owner+group->version->callbacks[i];
         if(memcmp(entry,"\xff\x25\0\0\0\0",6) || ptr(entry,6)!=expected)return 0;
     }
     return 1;
@@ -153,8 +151,8 @@ static int selectOutfitCalls(const OutfitGroup *group) {
 }
 
 static int selectModels(const WCHAR *gamePath){
-    if(outfitTarget(OF_ACQUIRE)==(Addr)base+0x34dbfc0 &&
-       outfitTarget(OF_BODY)==(Addr)base+0x2a3cea0)
+    if(outfitTarget(OF_ACQUIRE)==(Addr)base+0x34dc230 &&
+       outfitTarget(OF_BODY)==(Addr)base+0x2a3c8d0)
         return selectCalls(modelCalls,CALLS(modelCalls));
     OutfitGroup group={.page=(B *)outfitTarget(OF_ACQUIRE)};
     if(!outfitSites(group.page) || !outfitPage(group.page) ||

@@ -21,7 +21,7 @@ def demo_game(folder):
 class Editor:
     def __init__(self, win):
         self.win, self.data = win, None
-        win.title(TITLE + '   /   AOT3   •   1.0')
+        win.title(TITLE + '   /   AOT3   •   1.0.1')
         win.configure(background=BG)
         win.protocol('WM_DELETE_WINDOW',win.destroy)
         win.minsize(890,600)

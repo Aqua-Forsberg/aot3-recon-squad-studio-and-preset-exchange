@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-title Recon Squad Studio 1.3.4
+title Recon Squad Studio 1.3.5
 pushd "%~dp0" || exit /b 1
 if not exist "studio\launch.py" goto incomplete
 set "run=..\aot3mods\runtime\python"

@@ -1,4 +1,4 @@
-SCOUTLOOKS 1.3.4
+SCOUTLOOKS 1.3.5 FOR STEAM 1.04.00
 Windows x64  /  Zig 0.13.0
 
 Build from the Recon Squad Studio\source directory with zig on PATH.
@@ -30,8 +30,8 @@ Source layout
                      callbacks and preserves their model requests and
                      construction steps when applying scout appearances.
 
-Outfit Framework support covers standalone builds 1.2.0 and 1.3.0 and
-the Mod Loader edition 0.4.0. The optional sub-outfit feature must
+The adapter checks all five callbacks and nine call or jump sites for
+Outfit Framework standalone 1.5.0. The sub-outfit feature must
 initialize before ScoutLooks. ScoutLooks.log identifies a recognized
 callback group. A changed or incomplete group leaves original models in
 place. Each scout uses its copied appearance. The player's sub-outfit

@@ -343,7 +343,7 @@ static int skinRender(B *m,B *scene,B *ctrl,Preset *p,B *session){
 static int privateFace(B *ctrl,Preset *p){
     U stage=num(ctrl,0x44);
     if(!skin.find || ctrl[0x40]!=0 || (stage!=1 && stage!=8) || api.editing())return 0;
-    B *m=skinManager(game()),*renderer=ptr(base,0x3f66af8),*session=ptr(base,0x3f675a0);
+    B *m=skinManager(game()),*renderer=ptr(base,0x3f66aa8),*session=ptr(base,0x3f67550);
     if(!m || !ptr(m,0x40) || !renderer || !ptr(renderer,8) || !session){
         once(7,"Waiting for the face renderer and session");
         return 1;

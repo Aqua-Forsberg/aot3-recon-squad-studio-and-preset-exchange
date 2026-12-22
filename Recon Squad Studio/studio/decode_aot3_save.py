@@ -29,15 +29,20 @@ def _tables(game_directory=None):
         if directory is None:
             raise FileNotFoundError("Select the AOT3 game folder containing AOT3.exe")
 
-    # Read only this build's lookup tables from the local executable as data.
-    # Hash them together before use. The archive IV is entry 34 in the IV table.
-    with (directory / "AOT3.exe").open("rb") as stream:
-        stream.seek(0x362E310)
+    # Same save codec in both Steam releases. Only the placement of the
+    # local tables differs. The same combined fingerprint must still match.
+    executable = directory / "AOT3.exe"
+    shifts = (-0x400, -0x400, 0x46A0)  # Steam 1.04.00
+    if not executable.is_file() and (directory / "AOT3_Demo.exe").is_file():
+        executable = directory / "AOT3_Demo.exe"
+        shifts = (0x2CE0, 0x120D0, 0x17260)
+    with executable.open("rb") as stream:
+        stream.seek(0x362E310 - shifts[0])
         tail = stream.read(19 * 16)
         iv = stream.read(256 * 16)
-        stream.seek(0x3642738)
+        stream.seek(0x3642738 - shifts[1])
         save_key = stream.read(32)
-        stream.seek(0x3F2B3F4)
+        stream.seek(0x3F2B3F4 - shifts[2])
         raw = stream.read(32)
     if hashlib.sha256(tail + iv + save_key + raw).hexdigest() != _TABLE_DIGEST:
         raise ValueError("This AOT3 build uses unrecognized data tables")
